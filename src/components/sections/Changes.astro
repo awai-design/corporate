@@ -1,0 +1,114 @@
+---
+// 3 変わること（これから）（Figma: 22:127）
+// 浅縹の地。上に手描きの下向き矢印、中央揃えの見出し、カード3枚。
+import SectionHeading from '../SectionHeading.astro';
+
+// 手描きの下向き矢印（困りごと → 変わること の流れを示す飾り）
+// ※仮: Figma AI で生成した仮の絵。差し替えるときは arrow-down.svg を入れ替える
+import ArrowDown from '../../assets/illustrations/arrow-down.svg';
+
+// 3つの変わること（文言は Figma のまま。困りごとの3語と対になっている）
+const changes = [
+  {
+    word: '資料',
+    result: '誰が作っても、見やすくそろう。',
+    method: '方法：ルール・テンプレート',
+  },
+  {
+    word: '受け渡し',
+    result: '同じ言葉で話せて、待たなくていい。',
+    method: '方法：コンポーネント・ガイドライン・AI制作フロー',
+  },
+  {
+    word: '試作',
+    result: '思いついたら、すぐ確かめられる。',
+    method: '方法：AI制作フロー',
+  },
+];
+---
+
+{/* .theme-accent：地を浅縹にし、補足の文字を檳榔子染に切り替える（tokens.css） */}
+<section class="changes theme-accent" aria-labelledby="changes-heading">
+  <div class="container changes-inner">
+    {/* 矢印は飾りなので、読み上げソフトに読ませない */}
+    <ArrowDown class="changes-arrow" aria-hidden="true" />
+
+    <SectionHeading label="変わること" id="changes-heading" align="center">
+      仕組みがあると、こう変わる。
+    </SectionHeading>
+
+    {/* 同じ形のカードが並ぶので、リスト（<ul>）にする */}
+    <ul class="changes-cards">
+      {changes.map((item) => (
+        <li class="changes-card">
+          {/* カードの題。H2（仕組みがあると…）の下の小見出しなので <h3> */}
+          <h3 class="changes-word">{item.word}</h3>
+          {/* 見た目は 見出し/H3 だが見出しではないので、<p> にクラスだけ当てる */}
+          <p class="text-h3">{item.result}</p>
+          <p class="changes-method text-small">{item.method}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .changes {
+    /* 上下の余白（Figma の値。あとでトークンにする） */
+    padding-block: 72px 140px;
+  }
+
+  .changes-inner {
+    /* 矢印・見出し・カードを縦に並べ、中央にそろえる。間は 56px */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .changes-arrow {
+    /* 矢印の線の色（SVG の currentColor） */
+    color: var(--color-text);
+  }
+
+  .changes-cards {
+    /* カードの並びは、中央そろえの影響を受けずに横幅いっぱいに広げる */
+    align-self: stretch;
+    /* 3等分の列。1fr は「残りの幅を等しく分けた1つぶん」の意味 */
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    /* Grid の中の項目は、標準で同じ行の高さにそろう（いちばん高いカードに合わせる） */
+  }
+
+  .changes-card {
+    /* 中身を縦に並べ、間を 16px あける */
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    /* 余白：上 40px、左右と下 36px（Figma の値） */
+    padding: 40px 36px 36px;
+    border-radius: 16px;
+    /* カードの地は生成り色。セクションの地（浅縹）とは別の変数を使う */
+    background-color: var(--color-card-bg);
+  }
+
+  /* カードの題の大きな語。文字のスタイルにない大きさなので、Figma の値をここに書く */
+  .changes-word {
+    font-family: var(--font-heading);
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 1.2;
+    /* Figma の値は 4%（ほかの見出しの 2% と違う） */
+    letter-spacing: 0.04em;
+  }
+
+  .changes-method {
+    /*
+      区切り線。Figma では線の図形が別にあるが、飾りの線なので
+      「方法」の上の枠線と余白で表す（線の下 16px あけて文字）
+    */
+    padding-top: 16px;
+    border-top: 1px solid var(--color-divider);
+  }
+</style>

@@ -28,6 +28,10 @@
   --color-accent: var(--color-asahanada);         /* 差し色（変わることの背景など）。この上に白い文字は載せない */
   --color-text: var(--color-binroujizome);        /* 本文の文字 */
   --color-text-subtle: var(--color-nibiiro);      /* 補足の文字 */
+  /* カードの地。地の色（--color-bg）とは別に持つ。
+     浅縹の地のセクションの中でも、カードは生成り色のままにするため */
+  --color-card-bg: var(--color-kinari);
+  --color-divider: var(--color-amairo);           /* カードの中などの区切り線 */
   /* キーボードで選んだときの外側の線。本文と同じ色にする
      （浅縹の線は、生成りの地でコントラスト比 2.05 しかなく、線の基準 3 に届かないため） */
   --color-focus: var(--color-binroujizome);
