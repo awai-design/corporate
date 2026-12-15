@@ -1,0 +1,79 @@
+---
+// 0 ヘッダー（Figma: 22:85）
+// 左にロゴ、右にナビとボタン。背景は生成り（ページの背景のまま）。
+// ※要確認: スクロールしても画面の上に固定するかは未定。いまは固定しない
+import Button from '../Button.astro';
+
+// ナビの項目。ほかのページは今回は作らないので、リンク先は # のまま
+const navItems = [
+  { label: 'サービスと料金', href: '#' },
+  { label: 'はじめての方へ', href: '#' },
+  { label: '淡間について', href: '#' },
+  { label: 'お問い合わせ', href: '#' },
+];
+---
+
+{/* <header> はページの頭の部分を表すタグ。<main> の外に置く */}
+<header class="header">
+  <div class="container header-inner">
+    {/*
+      ロゴ：トップページに戻るリンク。
+      見た目は 見出し/H3 だが見出しではないので、h タグにはせずクラスだけ当てる。
+      ※仮: ロゴの画像ができたら差し替える可能性あり
+    */}
+    <a class="logo text-h3" href="/">淡間　Awai</a>
+
+    {/* aria-label で、読み上げソフトに「メインメニュー」と伝える */}
+    <nav class="nav" aria-label="メインメニュー">
+      {/* 項目が並ぶものは、<ul>（順番のないリスト）で書くのが基本 */}
+      <ul class="nav-list">
+        {navItems.map((item) => (
+          <li>
+            <a class="nav-link text-label" href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <Button href="#">無料で相談する</Button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header-inner {
+    /* ロゴを左端、ナビを右端に置く（Figma: SPACE_BETWEEN） */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* 上下の余白（Figma の値。あとでトークンにする） */
+    padding-block: 24px;
+  }
+
+  .logo {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .nav {
+    /* リストとボタンを横に並べる。間は 32px（Figma の値） */
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .nav-list {
+    display: flex;
+    gap: 32px;
+  }
+
+  .nav-link {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  /* マウスを載せたとき：下線を出す（※要確認: Figma にない仮の案） */
+  .nav-link:hover {
+    text-decoration: underline;
+    /* 下線と文字の間をあける */
+    text-underline-offset: 4px;
+  }
+</style>
