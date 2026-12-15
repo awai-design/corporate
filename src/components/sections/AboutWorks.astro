@@ -1,0 +1,201 @@
+---
+// 6 淡間について／つくったもの（Figma: 23:130）
+// 檳榔子染の地（暗転）の帯の中に、2つのまとまりを置く。
+//   上：淡間について（写真の枠・縦書きの H2・文章）
+//   下：つくったもの（見出しの行・横にスクロールする作品カード4枚）
+// H2 が2つあり、意味のうえでは別のまとまりなので、<section> を2つに分ける。
+import SectionHeading from '../SectionHeading.astro';
+
+// 作品（文言は Figma のまま）
+// ※要確認: awai-os と design-research は公開範囲が未確定。リンク先は入れない
+// ※要確認: ほかの2つも行き先のページがまだないので、いまはリンクなし
+// ※要確認: サムネイルはまだない。枠だけ置く
+const works = [
+  {
+    meta: '自主制作｜awai-os',
+    title: 'ひとりの会社を回す、AIと業務の仕組み',
+    // ※要確認：公開範囲
+    description: 'スキルとお手本を積み上げた、業務の型。',
+  },
+  {
+    meta: '自主制作｜design-research',
+    title: 'デザインの知見を、毎週自動で集める仕組み',
+    // ※要確認：公開範囲
+    description: '5つの領域を週次で調べ、概念図にまとめる。',
+  },
+  {
+    meta: '自主制作｜棚卸しレポートの見本',
+    title: 'サービスで手元に残るもの',
+    // ※要確認
+    description: '淡間自身を題材にした見本。',
+  },
+  {
+    meta: '自主制作｜このサイトの仕組み',
+    title: 'このサイトの色・文字・部品のルール',
+    // ※案
+    description: 'サイト自体を作品として見せる案。',
+  },
+];
+---
+
+{/* .theme-dark：檳榔子染の地に生成り色の文字（tokens.css） */}
+<div class="about-works theme-dark">
+  <div class="container about-works-inner">
+    {/* ===== 淡間について ===== */}
+    <section class="about" aria-labelledby="about-heading">
+      {/*
+        写真の枠。※要確認: 代表の写真はまだない。枠だけ置く
+        （Figma のメモ：写真に手描きの線を添える）
+        中身のない飾りの枠なので、読み上げソフトに読ませない
+      */}
+      <div class="about-photo" aria-hidden="true"></div>
+
+      {/* 縦書きの H2。ファーストビューの H1 と同じ考え方で書く */}
+      <h2 class="about-heading" id="about-heading">話す人と、<br />つくる人が同じ。</h2>
+
+      <div class="about-copy">
+        <p class="text-label">淡間について</p>
+        {/* ※仮: 仮の文言 */}
+        <p>相談を聞いた本人が、そのまま設計して形にします。伝言ゲームがないので、小さなチームの速さに合わせて動けます。</p>
+        {/* ※仮: 仮の文言 */}
+        <p class="text-small">淡間（あわい）は、ふわっとした事柄の間に入り、形にする、という思いをこめた名前です。</p>
+        <p class="text-label">代表　小田 滉太（Kota Oda）</p>
+      </div>
+    </section>
+
+    {/* ===== つくったもの ===== */}
+    <section class="works" aria-labelledby="works-heading">
+      <div class="works-head">
+        <SectionHeading label="つくったもの" id="works-heading">
+          自分でつくった仕組みと知見
+        </SectionHeading>
+        <p class="works-note text-small">クライアントの実績は、公開の許可をいただいたものから順に掲載します。</p>
+      </div>
+
+      {/*
+        横にスクロールするカードの並び。
+        カードにリンクがないので、Tab キーで中に入れない。
+        そのため箱そのものを tabindex="0" で選べるようにし、選んだあと矢印キーで動かせるようにする。
+        role="region" と aria-label で、読み上げソフトに何の箱かを伝える。
+        ※要確認: 横にスクロールできることを示す目印は、Figma にないので入れていない
+      */}
+      <ul class="works-list" tabindex="0" role="region" aria-label="つくったもの（横にスクロールできます）">
+        {works.map((work) => (
+          <li class="works-card">
+            <div class="works-thumbnail" aria-hidden="true"></div>
+            <p class="text-label">{work.meta}</p>
+            <h3 class="text-h3">{work.title}</h3>
+            <p class="text-small">{work.description}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</div>
+
+<style>
+  .about-works {
+    /* 上下の余白（Figma の値。あとでトークンにする） */
+    padding-block: 120px;
+  }
+
+  .about-works-inner {
+    /* 淡間について と つくったもの の間は 96px */
+    display: flex;
+    flex-direction: column;
+    gap: 96px;
+  }
+
+  /* ===== 淡間について ===== */
+  .about {
+    /* 写真・縦書きの見出し・文章を横に並べ、上端をそろえる。間は 64px */
+    display: flex;
+    align-items: flex-start;
+    gap: 64px;
+  }
+
+  .about-photo {
+    /* 写真の枠（Figma の値） */
+    width: 400px;
+    height: 500px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background-color: var(--color-placeholder);
+  }
+
+  .about-heading {
+    /* 縦書き。行は右から左へ進む */
+    writing-mode: vertical-rl;
+    flex-shrink: 0;
+    font-family: var(--font-heading);
+    /* 文字のスタイルにない大きさ。Figma の値 40px */
+    font-size: 40px;
+    font-weight: var(--text-h2-weight);
+    /* 縦書きの行の高さ＝行の左右の間隔。1行の幅 40px ＋ 行の間 16px ＝ 56px → 56 ÷ 40 ＝ 1.4 */
+    line-height: 1.4;
+    /* 文字の間隔を Figma（1文字ごとに 40 × 1.18 ≒ 47px）に合わせる。ファーストビューと同じ 0.18em */
+    letter-spacing: 0.18em;
+    /*
+      行の高さ 56px のうち、文字（40px）の左右に 8px ずつ余白ができる。
+      文字の左端・右端を Figma の位置にそろえるため、左右とも 8px 外にずらす。
+      注意：margin-inline は「文字が進む方向の前後」を指すので、縦書きでは上下になる。
+      ここでは画面の左右を指したいので、margin-left と margin-right で書く
+    */
+    margin-left: -8px;
+    margin-right: -8px;
+  }
+
+  .about-copy {
+    /* 残りの幅（Figma: 576px）を使い、中身を縦に並べる。間は 24px */
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ===== つくったもの ===== */
+  .works {
+    /* 見出しの行とカードの間は 32px */
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .works-head {
+    /* 見出しを左端、注記を右端に置き、下端をそろえる */
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .works-note {
+    /* 注記の幅（Figma の値） */
+    width: 360px;
+  }
+
+  .works-list {
+    /* カードを横に並べる。間は 24px */
+    display: flex;
+    gap: 24px;
+    /* 上端をそろえる（説明の長さが違っても、カードを縦に伸ばさない） */
+    align-items: flex-start;
+    /* 箱からはみ出したカードは、横スクロールで見せる */
+    overflow-x: auto;
+  }
+
+  .works-card {
+    /* カードの幅は 360px で固定し、縮めない */
+    flex: 0 0 360px;
+    /* 中身を縦に並べ、間を 12px あける */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .works-thumbnail {
+    /* サムネイルの枠（Figma の値）。※要確認: サムネイルはまだない */
+    height: 220px;
+    border-radius: 8px;
+    background-color: var(--color-placeholder);
+  }
+</style>

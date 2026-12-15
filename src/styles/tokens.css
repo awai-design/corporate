@@ -32,6 +32,9 @@
      浅縹の地のセクションの中でも、カードは生成り色のままにするため */
   --color-card-bg: var(--color-kinari);
   --color-divider: var(--color-amairo);           /* カードの中などの区切り線 */
+  /* 写真やサムネイルがまだないところに置く、仮の枠の色
+     ※要確認: 写真・サムネイルができたら使わなくなる */
+  --color-placeholder: var(--color-nibiiro);
   /* キーボードで選んだときの外側の線。本文と同じ色にする
      （浅縹の線は、生成りの地でコントラスト比 2.05 しかなく、線の基準 3 に届かないため） */
   --color-focus: var(--color-binroujizome);
@@ -112,7 +115,7 @@
 .theme-dark {
   --color-bg: var(--color-binroujizome);
   --color-text: var(--color-kinari);
-  /* ※要確認: 暗転の中の補足の文字の色は Figma で確かめる。いまは本文と同じ生成り色 */
+  /* 暗転の中では、補足の文字（ラベルなど）も生成り色（Figma で確認済み） */
   --color-text-subtle: var(--color-kinari);
   --color-focus: var(--color-kinari);
   /* ボタンは反転：生成り色の地に檳榔子染の文字 */
