@@ -1,0 +1,157 @@
+---
+// 4 仕組みづくり（Figma: 22:160）
+// 中心の手描きの丸から、4方向の項目へ点線が広がる図。背景は生成り。
+import SectionHeading from '../SectionHeading.astro';
+
+// 図の絵（どちらも飾り）
+// ※仮: 丸は Figma AI で生成した仮の絵。差し替えるときは system-circle.svg を入れ替える
+import SystemCircle from '../../assets/illustrations/system-circle.svg';
+// 点線は Figma のベクターの曲線をそのまま使い、stroke-dasharray で点線にしている
+import SystemLines from '../../assets/illustrations/system-lines.svg';
+
+// 4つの項目。position は図の中の置き場所（CSS のクラス名に使う）
+// 並び順は、読み上げの順番（左上 → 右上 → 左下 → 右下）
+const nodes = [
+  { title: 'ルール', description: '迷わず決められる約束ごと', position: 'top-left' },
+  { title: 'Figmaテンプレート', description: '誰でも同じ型から作れる', position: 'top-right' },
+  { title: '社内ガイドライン', description: '考え方まで共有できる', position: 'bottom-left' },
+  { title: 'AI制作フロー', description: '速く試して、速く直せる', position: 'bottom-right' },
+];
+---
+
+<section class="system" aria-labelledby="system-heading">
+  <div class="container system-inner">
+    <SectionHeading label="仕組みづくり" id="system-heading" align="center">
+      その方法が、デザインの仕組みづくり。
+    </SectionHeading>
+
+    {/*
+      図の箱（1200×520px）。position: relative をつけて、中の要素を置くときの基準にする。
+      中の要素は position: absolute で、Figma と同じ座標に置く。
+      ※要確認: 箱の大きさが決まっているので、狭い画面ではスマホ幅の作業で組み直す
+    */}
+    <div class="system-diagram">
+      {/* 点線（飾り）。図の箱いっぱいに重ねる */}
+      <SystemLines class="system-lines" aria-hidden="true" />
+
+      {/* 中央の丸と、その中の言葉 */}
+      <div class="system-center">
+        <SystemCircle class="system-circle" aria-hidden="true" />
+        <p class="system-center-text text-h3">チームの<br />デザインの仕組み</p>
+      </div>
+
+      {/* 4つの項目。「題」と「説明」の組なので <dl> にする */}
+      <dl class="system-nodes">
+        {nodes.map((node) => (
+          <div class:list={['system-node', `is-${node.position}`]}>
+            <dt class="text-h3">{node.title}</dt>
+            <dd class="system-node-description text-small">{node.description}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+
+    <p class="system-note text-small">UI・Web・ブランディングの制作もお受けしています。</p>
+  </div>
+</section>
+
+<style>
+  .system {
+    /* 上下の余白（Figma の値。あとでトークンにする） */
+    padding-block: 120px;
+  }
+
+  .system-inner {
+    /* 見出し・図・注記を縦に並べ、中央にそろえる。間は 56px */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .system-diagram {
+    /* 中の要素を置くときの基準の箱 */
+    position: relative;
+    width: 1200px;
+    height: 520px;
+    /* 絵の線の色（SVG の currentColor） */
+    color: var(--color-text);
+  }
+
+  .system-lines {
+    /* 箱の左上に重ねる（SVG の大きさは箱と同じ 1200×520px） */
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .system-center {
+    /* 丸の置き場所：左から 450px、上から 110px、300×300px（Figma の値） */
+    position: absolute;
+    top: 110px;
+    left: 450px;
+    width: 300px;
+    height: 300px;
+    /* 中の言葉を、上下左右の中央に置く */
+    display: grid;
+    place-items: center;
+  }
+
+  .system-circle {
+    /* 丸の絵は、言葉の後ろに重ねる */
+    position: absolute;
+    inset: 0; /* top・right・bottom・left をすべて 0 にする書き方 */
+  }
+
+  .system-center-text {
+    /* 丸の絵より手前に出す（position をつけると、あとに書いた要素が上に重なる） */
+    position: relative;
+    text-align: center;
+  }
+
+  .system-node {
+    /* 各項目は 320px 幅。題と説明を縦に並べ、間を 6px あける */
+    position: absolute;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* 4つの置き場所（Figma の値） */
+  .system-node.is-top-left {
+    top: 40px;
+    left: 0;
+  }
+
+  .system-node.is-top-right {
+    top: 40px;
+    right: 0;
+  }
+
+  .system-node.is-bottom-left {
+    top: 400px;
+    left: 0;
+  }
+
+  .system-node.is-bottom-right {
+    top: 400px;
+    right: 0;
+  }
+
+  /* 右側の2つは右揃え */
+  .system-node.is-top-right,
+  .system-node.is-bottom-right {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .system-node-description,
+  .system-note {
+    color: var(--color-text-subtle);
+  }
+
+  .system-note {
+    text-align: center;
+  }
+</style>
