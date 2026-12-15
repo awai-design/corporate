@@ -1,0 +1,104 @@
+---
+// 2 困りごと（いま）（Figma: 22:109）
+// 左に見出しを固定（position: sticky）した2カラム。右に大きな3語と1行ずつの説明。
+// 背景は生成り。
+import SectionHeading from '../SectionHeading.astro';
+
+// 3つの困りごと（文言は Figma のまま）
+const problems = [
+  { word: '資料', description: '作るたびに時間がかかり、伝わりにくい。' },
+  { word: '受け渡し', description: '手戻りが多く、開発がデザインを待っている。' },
+  { word: '試作', description: '形にするまでが遠く、すぐに確かめられない。' },
+];
+---
+
+<section class="problems" aria-labelledby="problems-heading">
+  <div class="container problems-row">
+    {/* 見出しを包む箱。この箱に sticky を当てる */}
+    <div class="problems-heading">
+      <SectionHeading label="困りごと" id="problems-heading">
+        こんなことで、<br />困って<br />いませんか。
+      </SectionHeading>
+    </div>
+
+    {/*
+      <dl> は「用語（dt）と説明（dd）の組」を並べるタグ。
+      ここでは「資料」が用語、「作るたびに…」が説明にあたる。
+      dt と dd の組を <div> で包むのは、HTML の決まりで認められている（線や余白をつけやすい）
+    */}
+    <dl class="problems-list">
+      {problems.map((item) => (
+        <div class="problems-item">
+          <dt class="problems-word">{item.word}</dt>
+          <dd>{item.description}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .problems {
+    /* 上下の余白（Figma の値。あとでトークンにする） */
+    padding-block: 120px;
+  }
+
+  .problems-row {
+    /* 見出しとリストを横に並べ、間を 80px あける */
+    display: flex;
+    gap: 80px;
+  }
+
+  .problems-heading {
+    /* 見出しの列の幅（Figma の値） */
+    width: 360px;
+    /* 横幅が足りなくなっても縮めない */
+    flex-shrink: 0;
+    /*
+      position: sticky：スクロールしても、親（.problems-row）の範囲の中にいるあいだは
+      画面の上から top の位置に留まる。
+      ※要確認: 留める位置は Figma に指定がない。セクションの余白と同じ 120px にした
+    */
+    position: sticky;
+    top: 120px;
+    /*
+      横並び（flex）の中の要素は、標準では親の高さいっぱいに伸びる。
+      伸びたままだと「留まる余地」がなく sticky が効かないので、中身の高さに縮める
+    */
+    align-self: flex-start;
+  }
+
+  .problems-list {
+    /* 見出しの残りの幅をすべて使う（Figma: 760px） */
+    flex: 1;
+  }
+
+  .problems-item {
+    /*
+      CSS Grid で「語の列 260px」と「説明の列（残り）」に分け、間を 40px あける。
+      3項目とも同じ指定なので、説明の始まる位置がそろう
+    */
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    column-gap: 40px;
+    /* 語と説明の上下の中央をそろえる */
+    align-items: center;
+    padding-block: 36px;
+    /* 各項目の上に 1px の線（最後の項目の下には線がない） */
+    border-top: 1px solid var(--color-text);
+  }
+
+  /* 大きな3語。文字のスタイルにない大きさなので、Figma の値をここに書く */
+  .problems-word {
+    font-family: var(--font-heading);
+    font-size: 72px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    /*
+      折り返さない。「受け渡し」は文字の枠が 293px あり、260px の列からはみ出すが、
+      Figma でも同じで、見た目の文字の右端は列の中に収まる
+    */
+    white-space: nowrap;
+  }
+</style>
