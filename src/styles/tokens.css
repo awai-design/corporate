@@ -167,3 +167,15 @@
   background-color: var(--color-bg);
   color: var(--color-text);
 }
+
+/*
+  狭い画面（1280px 未満）では見出しを小さくする。
+  推定: Figma にスマホ版がないので仮の値。※要確認
+*/
+@media (max-width: 1279px) {
+  :root {
+    --text-h1-size: 36px;
+    --text-h2-size: 28px;
+    --text-h3-size: 19px;
+  }
+}

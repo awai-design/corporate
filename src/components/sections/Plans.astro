@@ -152,4 +152,56 @@ const plans = [
     display: flex;
     gap: 40px;
   }
+
+  /*
+    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
+    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
+    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+  */
+  @media (max-width: 1279px) {
+    .plans {
+      padding-block: 72px;
+    }
+
+    .plans-inner {
+      gap: 40px;
+    }
+
+    /* 階段の決まった大きさ・置き場所をやめ、カードを縦に並べる */
+    .plans-stairs {
+      width: 100%;
+      height: auto;
+    }
+
+    /* 階段の線は決まった位置の線なので、縦並びでは消す */
+    .plans-stair-line {
+      display: none;
+    }
+
+    .plans-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .plans-step,
+    .plans-step.is-step-1,
+    .plans-step.is-step-2,
+    .plans-step.is-step-3,
+    .plans-step.is-step-4 {
+      position: static;
+      width: auto;
+    }
+
+    .plans-single {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .plans-links {
+      flex-wrap: wrap;
+      gap: 16px 32px;
+    }
+  }
 </style>

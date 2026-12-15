@@ -111,4 +111,41 @@ import FirstViewIllust from '../../assets/illustrations/first-view.svg';
     /* 横幅が足りないときも、H1 は縮めない */
     flex-shrink: 0;
   }
+
+  /*
+    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
+    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
+    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+  */
+  @media (max-width: 1279px) {
+    .first-view {
+      padding-block: 32px 72px;
+    }
+
+    /* 縦書きの見出しを上に、絵・文章・ボタンをその下に縦に並べる */
+    .fv-row {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 40px;
+    }
+
+    .fv-heading {
+      /* 縦書きのまま、右寄せで置く */
+      align-self: flex-end;
+      font-size: 40px;
+    }
+
+    .fv-illust {
+      /* 絵は横幅いっぱいにし、縦横の比（640:400）を保つ */
+      width: 100%;
+      height: auto;
+      aspect-ratio: 640 / 400;
+    }
+
+    .fv-cta {
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 24px;
+    }
+  }
 </style>

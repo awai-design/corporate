@@ -154,4 +154,57 @@ const nodes = [
   .system-note {
     text-align: center;
   }
+
+  /*
+    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
+    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
+    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+  */
+  @media (max-width: 1279px) {
+    .system {
+      padding-block: 72px;
+    }
+
+    .system-inner {
+      gap: 40px;
+    }
+
+    /* 図の決まった大きさ・置き場所をやめ、円の下に4項目を縦に並べる */
+    .system-diagram {
+      width: 100%;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* 点線は決まった位置を結ぶ線なので、縦並びでは消す */
+    .system-lines {
+      display: none;
+    }
+
+    .system-center {
+      position: relative;
+      inset: auto;
+      width: 240px;
+      height: 240px;
+    }
+
+    .system-nodes {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      width: 100%;
+    }
+
+    .system-node,
+    .system-node.is-top-right,
+    .system-node.is-bottom-right {
+      position: static;
+      width: auto;
+      align-items: flex-start;
+      text-align: left;
+    }
+  }
 </style>

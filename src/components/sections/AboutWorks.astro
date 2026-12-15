@@ -198,4 +198,64 @@ const works = [
     border-radius: 8px;
     background-color: var(--color-placeholder);
   }
+
+  /*
+    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
+    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
+    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+  */
+  @media (max-width: 1279px) {
+    .about-works {
+      padding-block: 72px;
+    }
+
+    .about-works-inner {
+      gap: 64px;
+    }
+
+    /* 写真の右に縦書きの見出し、その下に文章を回す */
+    .about {
+      flex-wrap: wrap;
+      gap: 32px 24px;
+    }
+
+    .about-photo {
+      /* 写真は残りの幅を使い、縦横の比（400:500）を保つ。最大 400px */
+      flex: 1;
+      max-width: 400px;
+      width: auto;
+      height: auto;
+      aspect-ratio: 400 / 500;
+    }
+
+    .about-heading {
+      font-size: 28px;
+    }
+
+    .about-copy {
+      /* 文章は次の行に、横幅いっぱいで置く */
+      flex-basis: 100%;
+    }
+
+    /* 見出しと注記を縦に並べる */
+    .works-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .works-note {
+      width: auto;
+    }
+
+    /* カードは画面幅の 80%（最大 360px）にして、次のカードが少し見えるようにする */
+    .works-card {
+      flex-basis: min(360px, 80vw);
+    }
+
+    .works-thumbnail {
+      height: auto;
+      aspect-ratio: 360 / 220;
+    }
+  }
 </style>

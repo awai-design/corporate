@@ -77,4 +77,15 @@ const { question } = Astro.props;
     margin-top: 10px;
     color: var(--color-text-subtle);
   }
+
+  /*
+    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
+    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
+    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+  */
+  @media (max-width: 1279px) {
+    .faq-item {
+      padding-block: 20px;
+    }
+  }
 </style>

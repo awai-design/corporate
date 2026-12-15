@@ -90,7 +90,8 @@ body {
   1440px の画面で、コンテンツ 1200px ＋ 左右の余白 120px（Figma の値）。
   1440px より広い画面では、背景はセクション側で端まで広がり、
   コンテンツはこの .container で中央に 1200px で収まる。
-  ※要確認: 1440px より狭い画面の余白は、スマホ幅の作業でまとめて調整する
+  1440px より狭い画面では、左右の余白を縮めて、中身の 1200px を保つ（1280px で余白 40px）。
+  1280px より狭い画面は、各セクションで1カラムに並べ直す（推定。※要確認）
 */
 .container {
   /* 左右の余白込みの最大幅（1200 + 120 × 2 = 1440px） */
@@ -99,4 +100,18 @@ body {
   margin-inline: auto;
   /* margin-inline は左右の margin、padding-inline は左右の padding をまとめて書く書き方 */
   padding-inline: 120px;
+}
+
+/* 1440px 未満：余白を「画面幅 − 1200px」の半分に縮める。ただし 40px より小さくしない */
+@media (max-width: 1439px) {
+  .container {
+    padding-inline: max(40px, calc((100vw - 1200px) / 2));
+  }
+}
+
+/* 1280px 未満（タブレット・スマホ）：1カラムになるので、余白は画面幅の 5%（20〜40px） */
+@media (max-width: 1279px) {
+  .container {
+    padding-inline: clamp(20px, 5vw, 40px);
+  }
 }
