@@ -1,0 +1,100 @@
+/*
+  デザイントークン（Figma の変数とテキストスタイルを、CSS 変数に移したもの）
+
+  CSS 変数とは：
+  「--名前: 値;」で値に名前をつけ、「var(--名前)」で呼び出す仕組み。
+  :root（＝ <html> 要素）に書くと、ページのどこからでも使える。
+*/
+
+:root {
+  /* ===================================================
+     色 1層目：primitive（色そのもの）
+     色の値（#xxxxxx）は、ここにだけ書く。
+     名前は伝統色。部品の CSS からは直接使わない。
+     =================================================== */
+  --color-kinari: #fbfaf5;       /* 生成り色（Figma: bg/生成り色） */
+  --color-amairo: #d6c6af;       /* 亜麻色（Figma: surface/亜麻色） */
+  --color-asahanada: #84b9cb;    /* 浅縹（Figma: accent/浅縹） */
+  --color-binroujizome: #433d3c; /* 檳榔子染（Figma: text/檳榔子染） */
+  --color-nibiiro: #727171;      /* 鈍色（Figma: text/鈍色） */
+
+  /* ===================================================
+     色 2層目：semantic（役割）
+     primitive を指すだけ。部品の CSS では、こちらだけを使う。
+     ※要確認: 名前は仮。Figma 側を2層に整えるかは、あとで決める
+     =================================================== */
+  --color-bg: var(--color-kinari);                /* ページの背景 */
+  --color-surface: var(--color-amairo);           /* 色面（関わり方と進め方の背景など） */
+  --color-accent: var(--color-asahanada);         /* 差し色（変わることの背景など）。この上に白い文字は載せない */
+  --color-text: var(--color-binroujizome);        /* 本文の文字 */
+  --color-text-subtle: var(--color-nibiiro);      /* 補足の文字 */
+
+  /* ===================================================
+     書体
+     --font-mincho と --font-sans は、astro.config.mjs のフォント設定で
+     Astro が自動で作る変数（読み込み中の代わりの書体も含む）。
+     ここでは役割の名前をつけ直すだけ。
+     =================================================== */
+  --font-heading: var(--font-mincho); /* 見出し：しっぽり明朝 */
+  --font-body: var(--font-sans);      /* 本文：Noto Sans JP */
+
+  /* ===================================================
+     文字のスタイル（Figma のテキストスタイルと1対1）
+     サイズ / 行の高さ / 字間 / 太さ の順。
+     ・行の高さは単位なしの倍率（文字サイズ × 倍率）。Figma の % ÷ 100
+     ・字間は em（文字サイズに対する割合）。Figma の % ÷ 100
+       例：Figma の 2% → 0.02em（56px の文字なら約 1.1px）
+     =================================================== */
+
+  /* 見出し/H1 */
+  --text-h1-size: 56px;
+  --text-h1-line-height: 1.5;
+  --text-h1-letter-spacing: 0.02em;
+  --text-h1-weight: 500;
+
+  /* 見出し/H2 */
+  --text-h2-size: 36px;
+  --text-h2-line-height: 1.5;
+  --text-h2-letter-spacing: 0.02em;
+  --text-h2-weight: 500;
+
+  /* 見出し/H3 */
+  --text-h3-size: 22px;
+  --text-h3-line-height: 1.6;
+  --text-h3-letter-spacing: 0.02em;
+  --text-h3-weight: 500;
+
+  /* 本文/Body */
+  --text-body-size: 16px;
+  --text-body-line-height: 1.9;
+  --text-body-letter-spacing: 0.04em;
+  --text-body-weight: 400;
+
+  /* 本文/Small */
+  --text-small-size: 13px;
+  --text-small-line-height: 1.8;
+  --text-small-letter-spacing: 0.04em;
+  --text-small-weight: 400;
+
+  /* 本文/Label */
+  --text-label-size: 13px;
+  --text-label-line-height: 1.6;
+  --text-label-letter-spacing: 0.08em;
+  --text-label-weight: 500;
+}
+
+/*
+  暗転のセクション（淡間について・最後の CTA）
+  このクラスをつけた要素の中だけ、semantic の指す先を入れ替える。
+  部品の CSS は var(--color-text) などを使っているので、書き換えずに色が変わる。
+  （これが primitive と semantic を分ける理由）
+*/
+.theme-dark {
+  --color-bg: var(--color-binroujizome);
+  --color-text: var(--color-kinari);
+  /* ※要確認: 暗転の中の補足の文字の色は Figma で確かめる。いまは本文と同じ生成り色 */
+  --color-text-subtle: var(--color-kinari);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}

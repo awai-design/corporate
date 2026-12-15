@@ -1,0 +1,75 @@
+/*
+  ページ全体の土台と、文字のスタイルのクラス
+  値はすべて tokens.css の CSS 変数から取る（ここに数値や色を直接書かない）
+*/
+
+/* ページ全体：背景は生成り色、文字は本文/Body */
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line-height);
+  letter-spacing: var(--text-body-letter-spacing);
+  font-weight: var(--text-body-weight);
+}
+
+/*
+  文字のスタイルのクラス（Figma のテキストスタイル名に合わせている）
+  見た目（クラス）と意味（h1・h2 などのタグ）を分けるため、タグではなくクラスで当てる。
+  例：<h2 class="text-h2">… のように、タグとクラスを組み合わせて使う。
+*/
+
+/* 見出し/H1 */
+.text-h1 {
+  font-family: var(--font-heading);
+  font-size: var(--text-h1-size);
+  line-height: var(--text-h1-line-height);
+  letter-spacing: var(--text-h1-letter-spacing);
+  font-weight: var(--text-h1-weight);
+}
+
+/* 見出し/H2 */
+.text-h2 {
+  font-family: var(--font-heading);
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-line-height);
+  letter-spacing: var(--text-h2-letter-spacing);
+  font-weight: var(--text-h2-weight);
+}
+
+/* 見出し/H3 */
+.text-h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-h3-size);
+  line-height: var(--text-h3-line-height);
+  letter-spacing: var(--text-h3-letter-spacing);
+  font-weight: var(--text-h3-weight);
+}
+
+/* 本文/Body（body に当てたものと同じ。部分的に戻したいとき用） */
+.text-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line-height);
+  letter-spacing: var(--text-body-letter-spacing);
+  font-weight: var(--text-body-weight);
+}
+
+/* 本文/Small */
+.text-small {
+  font-family: var(--font-body);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line-height);
+  letter-spacing: var(--text-small-letter-spacing);
+  font-weight: var(--text-small-weight);
+}
+
+/* 本文/Label */
+.text-label {
+  font-family: var(--font-body);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  letter-spacing: var(--text-label-letter-spacing);
+  font-weight: var(--text-label-weight);
+}

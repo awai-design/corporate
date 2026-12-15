@@ -1,34 +1,102 @@
 ---
-// ここ（--- で挟まれた部分）は「フロントマター」。
-// ページを作るときにサーバー側で1回だけ動く JavaScript を書く場所。
-// ブラウザには送られない。今は何も書くことがないので空。
-
 // トップページ（/）。
 // src/pages/ の中のファイル名が、そのまま URL になる（index.astro → /）。
-// 今は「ひな形が動くか」を確かめるための仮の中身だけ。
-// 次の作業（色・フォント・文字のスタイル）から、本物の中身に置き換えていく。
+// 共通の枠（<head> やフォントの読み込み）は BaseLayout に任せる。
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// ※仮: トークンの見本。セクションの実装を始めたら、このページの中身ごと消す
+// 色の見本：semantic の名前と、指している primitive
+const colors = [
+  { token: '--color-bg', primitive: '--color-kinari', label: '生成り色' },
+  { token: '--color-surface', primitive: '--color-amairo', label: '亜麻色' },
+  { token: '--color-accent', primitive: '--color-asahanada', label: '浅縹' },
+  { token: '--color-text', primitive: '--color-binroujizome', label: '檳榔子染' },
+  { token: '--color-text-subtle', primitive: '--color-nibiiro', label: '鈍色' },
+];
+
+// 文字の見本：クラス名と、Figma のスタイル名
+const textStyles = [
+  { className: 'text-h1', name: '見出し/H1' },
+  { className: 'text-h2', name: '見出し/H2' },
+  { className: 'text-h3', name: '見出し/H3' },
+  { className: 'text-body', name: '本文/Body' },
+  { className: 'text-small', name: '本文/Small' },
+  { className: 'text-label', name: '本文/Label' },
+];
 ---
 
-{/*
-  コメントの書き方の使い分け：
-  - {/* … *\/} の形 → ビルドで消える。公開される HTML に残らない。基本はこちら
-  - <!-- … --> の形 → 公開される HTML にそのまま残る。内部のメモ（※仮 など）には使わない
-*/}
-<!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="utf-8" />
-    {/* スマホでも画面幅に合わせて表示するための指定 */}
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {/* public/ に置いたファイルは、/ から始まる URL でそのまま使える */}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>株式会社淡間</title>
-  </head>
-  <body>
-    <main>
-      {/* ※仮: ひな形の確認用。トップページの実装で置き換える */}
-      <h1>株式会社淡間</h1>
-      <p>Astro のひな形が動いています。</p>
-    </main>
-  </body>
-</html>
+<BaseLayout>
+  {/* ※仮: トークンの見本（確認用）。h1 などの見出しタグは使わず、クラスだけで見た目を確かめる */}
+  <main class="sample">
+    <section>
+      <p class="text-label sample-heading">色</p>
+      <ul class="swatches">
+        {colors.map((c) => (
+          <li>
+            {/* style で、その色の CSS 変数を背景に当てる */}
+            <span class="swatch" style={`background-color: var(${c.token})`}></span>
+            <span class="text-small">{c.label}<br />{c.token}<br />→ {c.primitive}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <p class="text-label sample-heading">文字</p>
+      {textStyles.map((t) => (
+        <div class="type-row">
+          <p class="text-small sample-meta">{t.name}（.{t.className}）</p>
+          <p class={t.className}>デザインで、チームの仕事をもっと軽く。</p>
+        </div>
+      ))}
+    </section>
+
+    {/* 暗転のセクションの見本：.theme-dark の中だけ色が入れ替わる */}
+    <section class="theme-dark dark-sample">
+      <p class="text-label sample-heading">暗転（.theme-dark）</p>
+      <p class="text-h3">檳榔子染の地に、生成り色の文字。</p>
+      <p>本文の色も、CSS を書き換えずに入れ替わる。</p>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  /* ※仮: 見本のページだけの見た目。数値は仮で、トークンにはしない */
+  .sample {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 64px 24px;
+    display: grid;
+    gap: 64px;
+  }
+
+  .sample-heading,
+  .sample-meta {
+    color: var(--color-text-subtle);
+    margin-bottom: 16px;
+  }
+
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .swatch {
+    display: block;
+    width: 120px;
+    height: 80px;
+    margin-bottom: 8px;
+    /* 生成り色は背景と同じ色なので、枠線で見えるようにする */
+    border: 1px solid var(--color-text-subtle);
+  }
+
+  .type-row {
+    padding-block: 24px;
+    border-top: 1px solid var(--color-amairo);
+  }
+
+  .dark-sample {
+    padding: 48px;
+  }
+</style>

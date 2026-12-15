@@ -1,0 +1,87 @@
+/*
+  リセット CSS
+  ブラウザが最初から持っている見た目（余白など）の差をなくし、
+  自分で書いた CSS だけが効くようにするための土台。
+  必要な分だけを手で書いている。
+*/
+
+/* 幅と高さに、内側の余白（padding）と枠線（border）を含める。
+   こうすると「width: 300px」が、見た目でもちょうど 300px になる */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ブラウザが見出しや段落につける外側の余白を消す。
+   余白は、使う場所ごとに自分で決める */
+* {
+  margin: 0;
+}
+
+/* スマホを横向きにしたときに、文字が勝手に大きくなるのを防ぐ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* 文字の輪郭をなめらかに表示する（主に Mac） */
+body {
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* 画像や SVG を、行の中の文字ではなく「箱」として扱う。
+   下にできる謎のすき間がなくなり、親の幅からはみ出さなくなる */
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+/* フォームの部品は、ブラウザの標準では親の書体を引き継がない。引き継がせる */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* 長い英単語や URL が、枠からはみ出さずに折り返すようにする */
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  overflow-wrap: break-word;
+}
+
+/* リストの「・」や番号は、使う場所で必要なら自分でつける */
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+/* リンクの色は、まわりの文字の色を引き継ぐ */
+a {
+  color: inherit;
+}
+
+/* 動きを減らす設定（OS の「視差効果を減らす」など）の人には、
+   アニメーションと自動スクロールをほぼ止める */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
