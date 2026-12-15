@@ -73,3 +73,14 @@ body {
   letter-spacing: var(--text-label-letter-spacing);
   font-weight: var(--text-label-weight);
 }
+
+/*
+  キーボードで選んだときの外側の線（focus）
+  :focus-visible は、キーボード（Tab キー）で選んだときだけ効く。
+  マウスでクリックしたときは線が出ないので、見た目を損なわない。
+  線の色は地の色ごとに tokens.css で切り替えている。
+*/
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}

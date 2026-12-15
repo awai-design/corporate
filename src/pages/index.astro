@@ -3,6 +3,9 @@
 // src/pages/ の中のファイル名が、そのまま URL になる（index.astro → /）。
 // 共通の枠（<head> やフォントの読み込み）は BaseLayout に任せる。
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 
 // ※仮: トークンの見本。セクションの実装を始めたら、このページの中身ごと消す
 // 色の見本：semantic の名前と、指している primitive
@@ -23,6 +26,14 @@ const textStyles = [
   { className: 'text-small', name: '本文/Small' },
   { className: 'text-label', name: '本文/Label' },
 ];
+
+// 部品の見本：4つの地の色で並べる（theme が空なら生成りの地）
+const themes = [
+  { theme: '', name: '生成り（標準）', align: 'left' },
+  { theme: 'theme-accent', name: '浅縹（.theme-accent）', align: 'center' },
+  { theme: 'theme-surface', name: '亜麻色（.theme-surface）', align: 'left' },
+  { theme: 'theme-dark', name: '暗転（.theme-dark）', align: 'left' },
+] as const;
 ---
 
 <BaseLayout>
@@ -47,6 +58,23 @@ const textStyles = [
         <div class="type-row">
           <p class="text-small sample-meta">{t.name}（.{t.className}）</p>
           <p class={t.className}>デザインで、チームの仕事をもっと軽く。</p>
+        </div>
+      ))}
+    </section>
+
+    {/* 部品の見本：同じ部品を4つの地に置いて、色が自動で切り替わるかを確かめる */}
+    <section>
+      <p class="text-label sample-heading">部品</p>
+      {themes.map((t, i) => (
+        <div class:list={['component-sample', t.theme]}>
+          <p class="text-small sample-meta">{t.name}</p>
+          <SectionHeading label="困りごと" id={`sample-heading-${i}`} align={t.align}>
+            こんなことで、<br />困っていませんか。
+          </SectionHeading>
+          <div class="component-row">
+            <Button href="#">はじめの整理プラン（無料・30分）</Button>
+            <ArrowLink href="#">サービスを見る</ArrowLink>
+          </div>
         </div>
       ))}
     </section>
@@ -94,6 +122,19 @@ const textStyles = [
   .type-row {
     padding-block: 24px;
     border-top: 1px solid var(--color-amairo);
+  }
+
+  .component-sample {
+    padding: 48px;
+    display: grid;
+    gap: 32px;
+  }
+
+  .component-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 32px;
   }
 
   .dark-sample {

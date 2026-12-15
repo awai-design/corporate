@@ -1,0 +1,48 @@
+---
+// セクションの見出し（ラベル＋H2）
+// Figma では部品になっていない。各セクションの「Heading」の形をまとめたもの。
+// 使い方：
+//   <SectionHeading label="困りごと" id="problems-heading">
+//     こんなことで、<br />困って<br />いませんか。
+//   </SectionHeading>
+// 見出しの文字は <slot /> で受け取るので、Figma の改行は <br /> で入れられる。
+
+interface Props {
+  label: string; // 見出しの上の小さな文字（例：困りごと）
+  id: string; // H2 につける id。セクションと見出しを結びつける（aria-labelledby）ために使う
+  align?: 'left' | 'center'; // 揃え。? は「渡さなくてもよい」の意味
+}
+
+// align を渡さなかったときは左揃え
+const { label, id, align = 'left' } = Astro.props;
+---
+
+{/* class:list は、条件に合うときだけクラスをつける Astro の書き方 */}
+<div class:list={['section-heading', { 'is-center': align === 'center' }]}>
+  {/* ラベルは見出しではないので <p>。見出しの階層（H2）に入れない */}
+  <p class="label text-label">{label}</p>
+  <h2 class="text-h2" id={id}>
+    <slot />
+  </h2>
+</div>
+
+<style>
+  .section-heading {
+    /* ラベルと H2 を縦に並べ、間を 12px あける（Figma の Heading と同じ） */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 中央揃え（変わること・仕組みづくり） */
+  .section-heading.is-center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .label {
+    /* 補足の文字の色。生成りの地では鈍色、浅縹・亜麻色の地では檳榔子染、
+       暗転では生成り色になる（tokens.css の .theme-〇〇 で切り替わる） */
+    color: var(--color-text-subtle);
+  }
+</style>

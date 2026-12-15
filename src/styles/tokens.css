@@ -28,6 +28,13 @@
   --color-accent: var(--color-asahanada);         /* 差し色（変わることの背景など）。この上に白い文字は載せない */
   --color-text: var(--color-binroujizome);        /* 本文の文字 */
   --color-text-subtle: var(--color-nibiiro);      /* 補足の文字 */
+  /* キーボードで選んだときの外側の線。本文と同じ色にする
+     （浅縹の線は、生成りの地でコントラスト比 2.05 しかなく、線の基準 3 に届かないため） */
+  --color-focus: var(--color-binroujizome);
+  /* ボタンの地と文字。地の色（--color-bg）とは別に持つ。
+     浅縹・亜麻色の地でも、ボタンは檳榔子染の地に生成り色の文字のままにするため */
+  --color-button-bg: var(--color-binroujizome);
+  --color-button-text: var(--color-kinari);
 
   /* ===================================================
      書体
@@ -84,6 +91,15 @@
 }
 
 /*
+  地の色を切り替えるクラス（.theme-〇〇）
+
+  注意：CSS 変数の中の var() は、その変数を書いた要素（ここでは :root）で値が決まり、
+  決まった値が子に引き継がれる。そのため「--color-focus: var(--color-text)」と書いても、
+  .theme-dark の中で --color-text を変えたときに --color-focus は変わらない。
+  入れ替えたい変数は、下のように1つずつ書き直す。
+*/
+
+/*
   暗転のセクション（淡間について・最後の CTA）
   このクラスをつけた要素の中だけ、semantic の指す先を入れ替える。
   部品の CSS は var(--color-text) などを使っているので、書き換えずに色が変わる。
@@ -94,6 +110,35 @@
   --color-text: var(--color-kinari);
   /* ※要確認: 暗転の中の補足の文字の色は Figma で確かめる。いまは本文と同じ生成り色 */
   --color-text-subtle: var(--color-kinari);
+  --color-focus: var(--color-kinari);
+  /* ボタンは反転：生成り色の地に檳榔子染の文字 */
+  --color-button-bg: var(--color-kinari);
+  --color-button-text: var(--color-binroujizome);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/*
+  浅縹の地のセクション（変わること）
+  鈍色の文字は浅縹の上だと読みにくい（コントラスト比 2.27。基準は 4.5 以上）。
+  そのため、補足の文字も檳榔子染にする（Figma も同じ）。
+*/
+.theme-accent {
+  --color-bg: var(--color-asahanada);
+  --color-text-subtle: var(--color-binroujizome);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/*
+  亜麻色の地のセクション（関わり方と進め方）
+  鈍色は亜麻色の上でも読みにくい（コントラスト比 2.91）ので、補足の文字を檳榔子染にする。
+*/
+.theme-surface {
+  --color-bg: var(--color-amairo);
+  --color-text-subtle: var(--color-binroujizome);
 
   background-color: var(--color-bg);
   color: var(--color-text);
