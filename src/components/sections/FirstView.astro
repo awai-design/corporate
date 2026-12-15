@@ -1,0 +1,114 @@
+---
+// 1 ファーストビュー（Figma: 22:94）
+// 右に縦書きの H1、左に手描きの絵とサブコピーと CTA。背景は生成り。
+import Button from '../Button.astro';
+import ArrowLink from '../ArrowLink.astro';
+
+// 手描きの絵。SVG ファイルを import すると、Astro が「部品」として扱い、
+// HTML の中に <svg> を直接埋め込む（<img> と違い、中の線を CSS から操作できる）。
+// ※仮: Figma AI で生成した仮の絵。最終形は未定。
+//   差し替えるときは first-view.svg を入れ替えるだけでよい（線は currentColor、
+//   塗りは var(--color-surface) などにしておくと、色が tokens.css に従う）
+import FirstViewIllust from '../../assets/illustrations/first-view.svg';
+---
+
+<section class="first-view" aria-labelledby="first-view-heading">
+  <div class="container fv-row">
+    <div class="fv-left">
+      {/* 絵は文章を補う飾りなので、aria-hidden で読み上げソフトに読ませない */}
+      <div class="fv-illust">
+        <FirstViewIllust aria-hidden="true" />
+      </div>
+
+      {/* ※仮: サブコピーは仮の文言（Figma では「（※仮）」つき） */}
+      <p class="fv-lead">
+        資料づくり、開発との受け渡し、プロトタイプ。ふわっとした困りごとの間に入って、チームが迷わず進める形にします。
+      </p>
+
+      <div class="fv-cta">
+        <Button href="#">はじめの整理プラン（無料・30分）</Button>
+        <ArrowLink href="#">サービスを見る</ArrowLink>
+      </div>
+    </div>
+
+    {/*
+      H1（ページで1つだけ）。縦書きは CSS の writing-mode で行う。
+      Figma は1文字ずつ改行して縦に見せているが、コードでは文のまま書き、
+      行の区切りだけ <br /> で入れる。読み上げソフトには1つの文として伝わる。
+    */}
+    <h1 class="fv-heading" id="first-view-heading">
+      デザインで、<br />チームの仕事を<br />もっと軽く。
+    </h1>
+  </div>
+</section>
+
+<style>
+  .first-view {
+    /* 上下の余白（Figma の値。あとでトークンにする） */
+    padding-block: 64px 140px;
+  }
+
+  .fv-row {
+    /* 左のまとまりと H1 を横に並べ、下端をそろえる（Figma: 間 80px・下揃え） */
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 80px;
+  }
+
+  .fv-left {
+    /* 絵・サブコピー・CTA を縦に並べ、間を 32px あける */
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .fv-illust {
+    /* 絵の枠は 640×400px。絵の本体（600×360px）を中央に置く（Figma の値） */
+    width: 640px;
+    height: 400px;
+    display: grid;
+    place-items: center;
+    /* 絵の線の色（SVG の currentColor）は、この文字の色になる */
+    color: var(--color-text);
+  }
+
+  .fv-lead {
+    /* サブコピーの幅（Figma の値） */
+    max-width: 560px;
+  }
+
+  .fv-cta {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .fv-heading {
+    /* 縦書き。vertical-rl は「縦に書き、行は右から左へ進む」の意味 */
+    writing-mode: vertical-rl;
+    font-family: var(--font-heading);
+    /* Figma の H1 の文字スタイル（56px）ではなく、ファーストビューの値 64px を使う */
+    font-size: 64px;
+    font-weight: var(--text-h1-weight);
+    /*
+      縦書きでは「行の高さ」が「行と行の左右の間隔」になる。
+      Figma は 1行の幅 64px ＋ 行の間 20px ＝ 84px ごとに並ぶので、84 ÷ 64 ＝ 1.3125
+    */
+    line-height: 1.3125;
+    /*
+      縦書きの文字の間隔は「文字の大きさ＋字間」で決まる。
+      Figma は1文字を1行として約 75.5px ごとに並べているので、
+      字間を 0.18em（64 × 0.18 ≒ 11.5px）にして見た目を合わせる
+    */
+    letter-spacing: 0.18em;
+    /*
+      行の高さ 84px のうち、文字（64px）の左右に 10px ずつ余白ができる。
+      いちばん右の行の文字の右端を、Figma と同じくコンテンツの右端にそろえるため、
+      右側の余白 10px ぶんだけ外にずらす
+    */
+    margin-right: -10px;
+    /* 横幅が足りないときも、H1 は縮めない */
+    flex-shrink: 0;
+  }
+</style>

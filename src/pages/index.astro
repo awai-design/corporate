@@ -5,12 +5,14 @@
 // ここではセクションの部品を上から順に並べるだけにする。
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/sections/Header.astro';
+import FirstView from '../components/sections/FirstView.astro';
 ---
 
 <BaseLayout>
   <Header />
   {/* <main> はページの主な内容。1ページに1つだけ置く */}
   <main>
-    {/* セクション 1〜8 は、ここに1つずつ足していく */}
+    <FirstView />
+    {/* セクション 2〜8 は、ここに1つずつ足していく */}
   </main>
 </BaseLayout>
