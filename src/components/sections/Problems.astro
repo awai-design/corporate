@@ -1,8 +1,9 @@
 ---
 // 2 困りごと（いま）（Figma: 22:109）
 // 左に見出しを固定（position: sticky）した2カラム。右に大きな3語と1行ずつの説明。
-// 背景は生成り。
+// 背景は生成り。2カラムの形は StickyColumns の部品に任せる（よくある質問と共通）。
 import SectionHeading from '../SectionHeading.astro';
+import StickyColumns from '../StickyColumns.astro';
 
 // 3つの困りごと（文言は Figma のまま）
 const problems = [
@@ -13,27 +14,30 @@ const problems = [
 ---
 
 <section class="problems" aria-labelledby="problems-heading">
-  <div class="container problems-row">
-    {/* 見出しを包む箱。この箱に sticky を当てる */}
-    <div class="problems-heading">
-      <SectionHeading label="困りごと" id="problems-heading">
-        こんなことで、<br />困って<br />いませんか。
-      </SectionHeading>
-    </div>
+  <div class="container">
+    <StickyColumns>
+      {/* slot="heading" の中身は、左の固定される列に入る */}
+      <Fragment slot="heading">
+        <SectionHeading label="困りごと" id="problems-heading">
+          こんなことで、<br />困って<br />いませんか。
+        </SectionHeading>
+      </Fragment>
 
-    {/*
-      <dl> は「用語（dt）と説明（dd）の組」を並べるタグ。
-      ここでは「資料」が用語、「作るたびに…」が説明にあたる。
-      dt と dd の組を <div> で包むのは、HTML の決まりで認められている（線や余白をつけやすい）
-    */}
-    <dl class="problems-list">
-      {problems.map((item) => (
-        <div class="problems-item">
-          <dt class="problems-word">{item.word}</dt>
-          <dd>{item.description}</dd>
-        </div>
-      ))}
-    </dl>
+      {/*
+        <dl> は「用語（dt）と説明（dd）の組」を並べるタグ。
+        ここでは「資料」が用語、「作るたびに…」が説明にあたる。
+        dt と dd の組を <div> で包むのは、HTML の決まりで認められている（線や余白をつけやすい）
+        slot の名前をつけていない中身は、右の列に入る
+      */}
+      <dl>
+        {problems.map((item) => (
+          <div class="problems-item">
+            <dt class="problems-word">{item.word}</dt>
+            <dd>{item.description}</dd>
+          </div>
+        ))}
+      </dl>
+    </StickyColumns>
   </div>
 </section>
 
@@ -41,36 +45,6 @@ const problems = [
   .problems {
     /* 上下の余白（Figma の値。あとでトークンにする） */
     padding-block: 120px;
-  }
-
-  .problems-row {
-    /* 見出しとリストを横に並べ、間を 80px あける */
-    display: flex;
-    gap: 80px;
-  }
-
-  .problems-heading {
-    /* 見出しの列の幅（Figma の値） */
-    width: 360px;
-    /* 横幅が足りなくなっても縮めない */
-    flex-shrink: 0;
-    /*
-      position: sticky：スクロールしても、親（.problems-row）の範囲の中にいるあいだは
-      画面の上から top の位置に留まる。
-      ※要確認: 留める位置は Figma に指定がない。セクションの余白と同じ 120px にした
-    */
-    position: sticky;
-    top: 120px;
-    /*
-      横並び（flex）の中の要素は、標準では親の高さいっぱいに伸びる。
-      伸びたままだと「留まる余地」がなく sticky が効かないので、中身の高さに縮める
-    */
-    align-self: flex-start;
-  }
-
-  .problems-list {
-    /* 見出しの残りの幅をすべて使う（Figma: 760px） */
-    flex: 1;
   }
 
   .problems-item {

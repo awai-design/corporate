@@ -1,0 +1,80 @@
+---
+// よくある質問の1問（Figma: FAQ/Item）
+// 使い方：
+//   <FaqItem question="デザイナーがいない会社でも頼めますか？">
+//     <p>回答の文</p>
+//   </FaqItem>
+// 回答は <slot /> で受け取る（段落を分けたり、リンクを入れたりできるように）。
+//
+// 開閉は <details> と <summary> で作る（JavaScript は使わない）。
+// <details> は開け閉めできる箱。<summary> はいつも見えている部分で、
+// クリックや Enter／スペースキーで開閉する。開いているかどうかは、
+// ブラウザが読み上げソフトに自動で伝える。
+
+interface Props {
+  question: string; // 質問の文
+}
+
+const { question } = Astro.props;
+---
+
+<details class="faq-item">
+  <summary class="faq-question">
+    {/* 見た目は 見出し/H3。summary の中は「ボタン」として扱われるので、h タグにはしない */}
+    <span class="text-h3">{question}</span>
+    {/* 「＋」「－」の印は飾りなので読み上げない。印の文字は CSS で入れる */}
+    <span class="faq-icon text-h3" aria-hidden="true"></span>
+  </summary>
+  <div class="faq-answer">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .faq-item {
+    /* 上下の余白 28px と、上の 1px の線（Figma の値。最後の問の下には線がない） */
+    padding-block: 28px;
+    border-top: 1px solid var(--color-text);
+  }
+
+  .faq-question {
+    /* 質問を左端、印を右端に置き、上下の中央をそろえる */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    /* マウスを載せたとき、押せることが分かる矢印の形にする */
+    cursor: pointer;
+    /* ブラウザが標準でつける「▶」の印を消す */
+    list-style: none;
+  }
+
+  /* 「▶」の印を消す（Safari 用の書き方） */
+  .faq-question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-icon {
+    color: var(--color-text-subtle);
+  }
+
+  /* 閉じているときの印 */
+  .faq-icon::before {
+    content: '＋';
+  }
+
+  /*
+    開いているときの印。[open] は「open という属性がついているとき」の意味。
+    <details> は開くと自動で open がつく。
+    ※要確認: 開いたときの印は Figma にない。仮の案
+  */
+  .faq-item[open] .faq-icon::before {
+    content: '－';
+  }
+
+  .faq-answer {
+    /* 質問と回答の間は 10px（Figma: FAQ/Item の値） */
+    margin-top: 10px;
+    color: var(--color-text-subtle);
+  }
+</style>
