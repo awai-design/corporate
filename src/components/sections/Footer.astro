@@ -1,0 +1,76 @@
+---
+// 9 フッター（Figma: 23:192）
+// 左に会社名と所在地、右にリンクを並べる。背景は生成り。
+// リンク先はトップページ以外まだないので、すべて # にしている。
+
+// フッターのリンク（文言は Figma のまま）
+// ※要確認: GitHub のリンク先（どのアカウント・リポジトリか）
+// ※要確認: プライバシーポリシーのページはまだない
+const links = [
+  'サービスと料金',
+  'はじめての方へ',
+  '淡間について',
+  'お問い合わせ',
+  'GitHub',
+  'プライバシーポリシー',
+];
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-company">
+      <a class="footer-logo text-h3" href="/">淡間　Awai</a>
+      <p class="footer-info text-small">株式会社淡間（あわい）｜東京都大田区<br />© 2026 Awai Inc.</p>
+    </div>
+
+    <nav aria-label="フッターメニュー">
+      <ul class="footer-links">
+        {links.map((label) => (
+          <li><a class="text-label" href="#">{label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .footer-inner {
+    /* 会社名を左端、リンクを右端に置き、上端をそろえる（Figma の値） */
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-block: 56px 40px;
+  }
+
+  .footer-company {
+    /* ロゴと会社情報を縦に並べ、間を 8px あける */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .footer-logo {
+    /* ロゴは下線を出さない（ヘッダーと同じ） */
+    text-decoration: none;
+  }
+
+  .footer-info {
+    color: var(--color-text-subtle);
+  }
+
+  .footer-links {
+    /* リンクを横に並べ、間を 28px あける */
+    display: flex;
+    gap: 28px;
+  }
+
+  .footer-links a {
+    /* ふだんは下線を出さず、マウスを載せたときだけ出す（ヘッダーと同じ） */
+    text-decoration: none;
+  }
+
+  .footer-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>
