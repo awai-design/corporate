@@ -1,0 +1,74 @@
+---
+// プランのカード（Figma: Card/Plan）
+// 使い方：
+//   <PlanCard
+//     tag="無料・30分"
+//     title="01 はじめの整理プラン"
+//     outcome="何が課題なのかがわかる"
+//     deliverable="相談メモ（課題の整理と打ち手の方向性）"
+//   />
+// ※ トップページには金額を出さない決まり。tag には期間や形だけを入れる
+
+interface Props {
+  tag: string; // 期間や形（例：無料・30分）
+  title: string; // プラン名
+  outcome: string; // わかること
+  deliverable: string; // 手元に残るもの
+}
+
+const { tag, title, outcome, deliverable } = Astro.props;
+---
+
+{/*
+  .theme-base：色のついたセクション（亜麻色など）の中に置いても、
+  カードの中は生成りの地の標準の色（補足の文字は鈍色）に戻す（tokens.css）
+*/}
+<div class="plan-card theme-base">
+  <p class="plan-tag text-label">{tag}</p>
+  {/* プラン名は、セクションの H2 の下の小見出しなので <h3> */}
+  <h3 class="text-h3">{title}</h3>
+  <p class="plan-outcome text-small">{outcome}</p>
+  {/* 「手元に残るもの」とその中身は、用語と説明の組なので <dl> */}
+  <dl class="plan-deliverable">
+    <dt class="text-label">手元に残るもの</dt>
+    <dd class="text-small">{deliverable}</dd>
+  </dl>
+</div>
+
+<style>
+  .plan-card {
+    /* 中身を縦に並べ、間を 12px あける */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* 余白 32px と枠線 1px（Figma の値） */
+    padding: 32px;
+    border: 1px solid var(--color-divider);
+    border-radius: 16px;
+    background-color: var(--color-card-bg);
+  }
+
+  .plan-tag {
+    /* 文字の幅に合わせる（縦に並べた中で、横いっぱいに伸びないようにする） */
+    align-self: flex-start;
+    padding: 4px 12px;
+    /* 角を完全な丸にする */
+    border-radius: 999px;
+    /* 浅縹の地に檳榔子染の文字（白い文字は載せない決まり） */
+    background-color: var(--color-accent);
+  }
+
+  .plan-outcome {
+    color: var(--color-text-subtle);
+  }
+
+  .plan-deliverable {
+    /* 区切り線（上の枠線）と、線の下 12px の余白 */
+    border-top: 1px solid var(--color-divider);
+    padding-top: 12px;
+    /* 「手元に残るもの」と中身の間も 12px */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+</style>

@@ -147,3 +147,20 @@
   background-color: var(--color-bg);
   color: var(--color-text);
 }
+
+/*
+  地を生成りに戻すクラス（色のついたセクションの中に置く、生成り色のカードなど）
+  亜麻色や浅縹のセクションの中では補足の文字が檳榔子染に切り替わっているので、
+  生成り色のカードの中では、ページの標準の値（鈍色など）に戻す。
+*/
+.theme-base {
+  --color-bg: var(--color-kinari);
+  --color-text: var(--color-binroujizome);
+  --color-text-subtle: var(--color-nibiiro);
+  --color-focus: var(--color-binroujizome);
+  --color-button-bg: var(--color-binroujizome);
+  --color-button-text: var(--color-kinari);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
