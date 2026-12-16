@@ -1,0 +1,117 @@
+/*
+  ページ全体の土台と、文字のスタイルのクラス
+  値はすべて tokens.css の CSS 変数から取る（ここに数値や色を直接書かない）
+*/
+
+/* ページ全体：背景は生成り色、文字は本文/Body */
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line-height);
+  letter-spacing: var(--text-body-letter-spacing);
+  font-weight: var(--text-body-weight);
+}
+
+/*
+  文字のスタイルのクラス（Figma のテキストスタイル名に合わせている）
+  見た目（クラス）と意味（h1・h2 などのタグ）を分けるため、タグではなくクラスで当てる。
+  例：<h2 class="text-h2">… のように、タグとクラスを組み合わせて使う。
+*/
+
+/* 見出し/H1 */
+.text-h1 {
+  font-family: var(--font-heading);
+  font-size: var(--text-h1-size);
+  line-height: var(--text-h1-line-height);
+  letter-spacing: var(--text-h1-letter-spacing);
+  font-weight: var(--text-h1-weight);
+}
+
+/* 見出し/H2 */
+.text-h2 {
+  font-family: var(--font-heading);
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-line-height);
+  letter-spacing: var(--text-h2-letter-spacing);
+  font-weight: var(--text-h2-weight);
+}
+
+/* 見出し/H3 */
+.text-h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-h3-size);
+  line-height: var(--text-h3-line-height);
+  letter-spacing: var(--text-h3-letter-spacing);
+  font-weight: var(--text-h3-weight);
+}
+
+/* 本文/Body（body に当てたものと同じ。部分的に戻したいとき用） */
+.text-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-line-height);
+  letter-spacing: var(--text-body-letter-spacing);
+  font-weight: var(--text-body-weight);
+}
+
+/* 本文/Small */
+.text-small {
+  font-family: var(--font-body);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line-height);
+  letter-spacing: var(--text-small-letter-spacing);
+  font-weight: var(--text-small-weight);
+}
+
+/* 本文/Label */
+.text-label {
+  font-family: var(--font-body);
+  font-size: var(--text-label-size);
+  line-height: var(--text-label-line-height);
+  letter-spacing: var(--text-label-letter-spacing);
+  font-weight: var(--text-label-weight);
+}
+
+/*
+  キーボードで選んだときの外側の線（focus）
+  :focus-visible は、キーボード（Tab キー）で選んだときだけ効く。
+  マウスでクリックしたときは線が出ないので、見た目を損なわない。
+  線の色は地の色ごとに tokens.css で切り替えている。
+*/
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/*
+  コンテンツの横幅（どのセクションでも使う）
+  1440px の画面で、コンテンツ 1200px ＋ 左右の余白 120px（Figma の値）。
+  1440px より広い画面では、背景はセクション側で端まで広がり、
+  コンテンツはこの .container で中央に 1200px で収まる。
+  1440px より狭い画面では、左右の余白を縮めて、中身の 1200px を保つ（1280px で余白 40px）。
+  1280px より狭い画面は、各セクションで1カラムに並べ直す（推定。※要確認）
+*/
+.container {
+  /* 左右の余白込みの最大幅（1200 + 120 × 2 = 1440px） */
+  max-width: calc(1200px + 120px * 2);
+  /* 左右の外側の余白を自動にして、中央に寄せる */
+  margin-inline: auto;
+  /* margin-inline は左右の margin、padding-inline は左右の padding をまとめて書く書き方 */
+  padding-inline: var(--space-120);
+}
+
+/* 1440px 未満：余白を「画面幅 − 1200px」の半分に縮める。ただし 40px より小さくしない */
+@media (max-width: 1439px) {
+  .container {
+    padding-inline: max(var(--space-40), calc((100vw - 1200px) / 2));
+  }
+}
+
+/* 1280px 未満（タブレット・スマホ）：1カラムになるので、余白は画面幅の 5%（20〜40px） */
+@media (max-width: 1279px) {
+  .container {
+    padding-inline: clamp(var(--space-24), 5vw, var(--space-40));
+  }
+}

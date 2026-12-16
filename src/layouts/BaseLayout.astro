@@ -1,0 +1,46 @@
+---
+// すべてのページで共通の枠（<html>・<head>・<body>）をまとめた部品。
+// ページ側では <BaseLayout title="…">中身</BaseLayout> のように使う。
+// 中身は、下の <slot /> の位置に差し込まれる。
+
+// Astro のフォント機能の部品。astro.config.mjs の fonts の設定を読む
+import { Font } from 'astro:assets';
+
+// CSS の読み込み。順番に意味がある（あとに書いたものほど優先される）
+// 1. リセット → 2. トークン（変数の定義） → 3. ページ全体の土台
+import '../styles/reset.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+// props（ページから受け取る値）の型。title はタブに出るページ名
+interface Props {
+  title?: string;
+}
+
+// 受け取らなかったときは会社名だけにする
+const { title = '株式会社淡間' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    {/* スマホでも画面幅に合わせて表示するための指定 */}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* public/ に置いたファイルは、/ から始まる URL でそのまま使える */}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+
+    {/*
+      フォントの読み込み（@font-face の CSS が、ここに出力される）
+      日本語のフォントは、使う文字ごとに細かいファイルに分かれていて、
+      ページで実際に使う文字のファイルだけをブラウザが取りに行く。
+      そのため、全部を先読み（preload）すると逆に重くなるので、先読みはしない。
+    */}
+    <Font cssVariable="--font-mincho" />
+    <Font cssVariable="--font-sans" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

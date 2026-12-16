@@ -1,0 +1,56 @@
+---
+// 7 よくある質問（Figma: 23:169）
+// 見出しを左に固定した2カラム（困りごとと同じ形）。右に開閉式の質問3つ。背景は生成り。
+import SectionHeading from '../SectionHeading.astro';
+import ArrowLink from '../ArrowLink.astro';
+import StickyColumns from '../StickyColumns.astro';
+import FaqItem from '../FaqItem.astro';
+
+// 質問（文言は Figma のまま）
+const questions = [
+  'デザイナーがいない会社でも頼めますか？',
+  'どのくらいの規模の会社が対象ですか？',
+  '伴走プランは途中でやめられますか？',
+];
+---
+
+<section class="faq" aria-labelledby="faq-heading">
+  <div class="container">
+    <StickyColumns>
+      <div class="faq-heading" slot="heading">
+        <SectionHeading label="FAQ" id="faq-heading">
+          よくある<br />質問
+        </SectionHeading>
+        <ArrowLink href="#">はじめての方へ</ArrowLink>
+      </div>
+
+      <div>
+        {questions.map((question) => (
+          <FaqItem question={question}>
+            {/*
+              ※要確認: 回答未作成。架空の回答は書かない決まりなので、仮の文を入れている
+            */}
+            <p>回答を準備しています。</p>
+          </FaqItem>
+        ))}
+      </div>
+    </StickyColumns>
+  </div>
+</section>
+
+<style>
+  .faq {
+    /* 上下の余白（tokens.css の --section-space など） */
+    padding-block: var(--section-space);
+  }
+
+  .faq-heading {
+    /* 見出しとリンクを縦に並べ、間を 12px あける（Figma の値） */
+    display: flex;
+    flex-direction: column;
+    /* リンクを文字の幅のままにする（横いっぱいに伸ばさない） */
+    align-items: flex-start;
+    gap: var(--space-12);
+  }
+
+</style>

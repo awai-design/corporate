@@ -1,0 +1,70 @@
+---
+// 見出しを左に固定した2カラム（困りごと・よくある質問で使う）
+// 使い方：
+//   <StickyColumns>
+//     <Fragment slot="heading">…左の見出しの列…</Fragment>
+//     …右の列の中身…
+//   </StickyColumns>
+//
+// 名前つきの slot：slot="heading" をつけた中身は <slot name="heading" /> の位置に、
+// それ以外の中身は名前のない <slot /> の位置に差し込まれる。
+// <Fragment> は、余計なタグを増やさずに中身をまとめるための Astro の書き方。
+---
+
+<div class="sticky-columns">
+  <div class="sticky-columns-heading">
+    <slot name="heading" />
+  </div>
+  <div class="sticky-columns-body">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .sticky-columns {
+    /* 見出しの列と中身の列を横に並べ、間を 80px あける（Figma の値） */
+    display: flex;
+    gap: var(--space-80);
+  }
+
+  .sticky-columns-heading {
+    /* 見出しの列の幅（Figma の値）。横幅が足りなくなっても縮めない */
+    width: 360px;
+    flex-shrink: 0;
+    /*
+      position: sticky：スクロールしても、親（.sticky-columns）の範囲の中にいるあいだは
+      画面の上から top の位置に留まる。
+      ※要確認: 留める位置は Figma に指定がない。セクションの余白と同じ 120px にした
+    */
+    position: sticky;
+    top: 120px;
+    /*
+      横並び（flex）の中の要素は、標準では親の高さいっぱいに伸びる。
+      伸びたままだと「留まる余地」がなく sticky が効かないので、中身の高さに縮める
+    */
+    align-self: flex-start;
+  }
+
+  .sticky-columns-body {
+    /* 見出しの列の残りの幅をすべて使う（Figma: 760px） */
+    flex: 1;
+  }
+
+  /*
+    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
+    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
+    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+  */
+  @media (max-width: 1279px) {
+    /* 見出しを上、中身を下に縦に並べる。見出しは固定しない */
+    .sticky-columns {
+      flex-direction: column;
+      gap: var(--space-32);
+    }
+
+    .sticky-columns-heading {
+      width: auto;
+      position: static;
+    }
+  }
+</style>

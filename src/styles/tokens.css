@@ -1,0 +1,215 @@
+/*
+  デザイントークン（Figma の変数とテキストスタイルを、CSS 変数に移したもの）
+
+  CSS 変数とは：
+  「--名前: 値;」で値に名前をつけ、「var(--名前)」で呼び出す仕組み。
+  :root（＝ <html> 要素）に書くと、ページのどこからでも使える。
+*/
+
+:root {
+  /* ===================================================
+     色 1層目：primitive（色そのもの）
+     色の値（#xxxxxx）は、ここにだけ書く。
+     名前は伝統色。部品の CSS からは直接使わない。
+     =================================================== */
+  --color-kinari: #fbfaf5;       /* 生成り色（Figma: bg/生成り色） */
+  --color-amairo: #d6c6af;       /* 亜麻色（Figma: surface/亜麻色） */
+  --color-asahanada: #84b9cb;    /* 浅縹（Figma: accent/浅縹） */
+  --color-binroujizome: #433d3c; /* 檳榔子染（Figma: text/檳榔子染） */
+  --color-nibiiro: #727171;      /* 鈍色（Figma: text/鈍色） */
+
+  /* ===================================================
+     色 2層目：semantic（役割）
+     primitive を指すだけ。部品の CSS では、こちらだけを使う。
+     ※要確認: 名前は仮。Figma 側を2層に整えるかは、あとで決める
+     =================================================== */
+  --color-bg: var(--color-kinari);                /* ページの背景 */
+  --color-surface: var(--color-amairo);           /* 色面（関わり方と進め方の背景など） */
+  --color-accent: var(--color-asahanada);         /* 差し色（変わることの背景など）。この上に白い文字は載せない */
+  --color-text: var(--color-binroujizome);        /* 本文の文字 */
+  --color-text-subtle: var(--color-nibiiro);      /* 補足の文字 */
+  /* カードの地。地の色（--color-bg）とは別に持つ。
+     浅縹の地のセクションの中でも、カードは生成り色のままにするため */
+  --color-card-bg: var(--color-kinari);
+  --color-divider: var(--color-amairo);           /* カードの中などの区切り線 */
+  /* 写真やサムネイルがまだないところに置く、仮の枠の色
+     ※要確認: 写真・サムネイルができたら使わなくなる */
+  --color-placeholder: var(--color-nibiiro);
+  /* キーボードで選んだときの外側の線。本文と同じ色にする
+     （浅縹の線は、生成りの地でコントラスト比 2.05 しかなく、線の基準 3 に届かないため） */
+  --color-focus: var(--color-binroujizome);
+  /* ボタンの地と文字。地の色（--color-bg）とは別に持つ。
+     浅縹・亜麻色の地でも、ボタンは檳榔子染の地に生成り色の文字のままにするため */
+  --color-button-bg: var(--color-binroujizome);
+  --color-button-text: var(--color-kinari);
+
+  /* ===================================================
+     書体
+     --font-mincho と --font-sans は、astro.config.mjs のフォント設定で
+     Astro が自動で作る変数（読み込み中の代わりの書体も含む）。
+     ここでは役割の名前をつけ直すだけ。
+     =================================================== */
+  --font-heading: var(--font-mincho); /* 見出し：しっぽり明朝 */
+  --font-body: var(--font-sans);      /* 本文：Noto Sans JP */
+
+  /* ===================================================
+     文字のスタイル（Figma のテキストスタイルと1対1）
+     サイズ / 行の高さ / 字間 / 太さ の順。
+     ・行の高さは単位なしの倍率（文字サイズ × 倍率）。Figma の % ÷ 100
+     ・字間は em（文字サイズに対する割合）。Figma の % ÷ 100
+       例：Figma の 2% → 0.02em（56px の文字なら約 1.1px）
+     =================================================== */
+
+  /* 見出し/H1 */
+  --text-h1-size: 56px;
+  --text-h1-line-height: 1.5;
+  --text-h1-letter-spacing: 0.02em;
+  --text-h1-weight: 500;
+
+  /* 見出し/H2 */
+  --text-h2-size: 36px;
+  --text-h2-line-height: 1.5;
+  --text-h2-letter-spacing: 0.02em;
+  --text-h2-weight: 500;
+
+  /* 見出し/H3 */
+  --text-h3-size: 22px;
+  --text-h3-line-height: 1.6;
+  --text-h3-letter-spacing: 0.02em;
+  --text-h3-weight: 500;
+
+  /* 本文/Body */
+  --text-body-size: 16px;
+  --text-body-line-height: 1.9;
+  --text-body-letter-spacing: 0.04em;
+  --text-body-weight: 400;
+
+  /* 本文/Small */
+  --text-small-size: 13px;
+  --text-small-line-height: 1.8;
+  --text-small-letter-spacing: 0.04em;
+  --text-small-weight: 400;
+
+  /* 本文/Label */
+  --text-label-size: 13px;
+  --text-label-line-height: 1.6;
+  --text-label-letter-spacing: 0.08em;
+  --text-label-weight: 500;
+}
+
+/*
+  地の色を切り替えるクラス（.theme-〇〇）
+
+  注意：CSS 変数の中の var() は、その変数を書いた要素（ここでは :root）で値が決まり、
+  決まった値が子に引き継がれる。そのため「--color-focus: var(--color-text)」と書いても、
+  .theme-dark の中で --color-text を変えたときに --color-focus は変わらない。
+  入れ替えたい変数は、下のように1つずつ書き直す。
+*/
+
+/*
+  暗転のセクション（淡間について・最後の CTA）
+  このクラスをつけた要素の中だけ、semantic の指す先を入れ替える。
+  部品の CSS は var(--color-text) などを使っているので、書き換えずに色が変わる。
+  （これが primitive と semantic を分ける理由）
+*/
+.theme-dark {
+  --color-bg: var(--color-binroujizome);
+  --color-text: var(--color-kinari);
+  /* 暗転の中では、補足の文字（ラベルなど）も生成り色（Figma で確認済み） */
+  --color-text-subtle: var(--color-kinari);
+  --color-focus: var(--color-kinari);
+  /* ボタンは反転：生成り色の地に檳榔子染の文字 */
+  --color-button-bg: var(--color-kinari);
+  --color-button-text: var(--color-binroujizome);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/*
+  浅縹の地のセクション（変わること）
+  鈍色の文字は浅縹の上だと読みにくい（コントラスト比 2.27。基準は 4.5 以上）。
+  そのため、補足の文字も檳榔子染にする（Figma も同じ）。
+*/
+.theme-accent {
+  --color-bg: var(--color-asahanada);
+  --color-text-subtle: var(--color-binroujizome);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/*
+  亜麻色の地のセクション（関わり方と進め方）
+  鈍色は亜麻色の上でも読みにくい（コントラスト比 2.91）ので、補足の文字を檳榔子染にする。
+*/
+.theme-surface {
+  --color-bg: var(--color-amairo);
+  --color-text-subtle: var(--color-binroujizome);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/*
+  地を生成りに戻すクラス（色のついたセクションの中に置く、生成り色のカードなど）
+  亜麻色や浅縹のセクションの中では補足の文字が檳榔子染に切り替わっているので、
+  生成り色のカードの中では、ページの標準の値（鈍色など）に戻す。
+*/
+.theme-base {
+  --color-bg: var(--color-kinari);
+  --color-text: var(--color-binroujizome);
+  --color-text-subtle: var(--color-nibiiro);
+  --color-focus: var(--color-binroujizome);
+  --color-button-bg: var(--color-binroujizome);
+  --color-button-text: var(--color-kinari);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/*
+  狭い画面（1280px 未満）では見出しを小さくする。
+  推定: Figma にスマホ版がないので仮の値。※要確認
+*/
+@media (max-width: 1279px) {
+  :root {
+    --text-h1-size: 36px;
+    --text-h2-size: 28px;
+    --text-h3-size: 19px;
+  }
+}
+
+/*
+  ===== 余白 =====
+  4px と 8px を土台にした段階。名前の数字は値そのもの（--space-24 は 24px）。
+  名前を見れば値が分かるので、Figma の値と照らし合わせやすい。
+  段階に乗らない Figma の値（6・10・28・36・72px）は、使う場所にそのまま書き、
+  「段階の外（Figma の値）」とコメントを残す。
+*/
+:root {
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+  --space-120: 120px;
+
+  /* セクションの上下の余白。画面の幅で値が変わる */
+  --section-space: var(--space-120);
+  --section-space-lg: 140px; /* 段階の外（Figma の値）。最後の CTA など */
+}
+
+/* 狭い画面（1280px 未満）では、セクションの上下の余白を縮める。推定: ※要確認 */
+@media (max-width: 1279px) {
+  :root {
+    --section-space: 72px; /* 段階の外。推定 */
+    --section-space-lg: var(--space-80);
+  }
+}

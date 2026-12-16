@@ -1,0 +1,9 @@
+{
+  // エディタ（VS Code）の補完やエラー表示のための設定。
+  // Astro が用意した標準の設定（strict）をそのまま読み込む。
+  "extends": "astro/tsconfigs/strict",
+  // 型チェックの対象：Astro が作る型の情報と、プロジェクトのすべてのファイル
+  "include": [".astro/types.d.ts", "**/*"],
+  // 公開用のファイル（dist）は対象外
+  "exclude": ["dist"]
+}
