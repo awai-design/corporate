@@ -44,8 +44,8 @@ const navItems = [
     display: flex;
     justify-content: space-between;
     align-items: center;
-    /* 上下の余白（Figma の値。あとでトークンにする） */
-    padding-block: 24px;
+    /* 上下の余白（tokens.css の --section-space など） */
+    padding-block: var(--space-24);
   }
 
   .logo {
@@ -57,12 +57,12 @@ const navItems = [
     /* リストとボタンを横に並べる。間は 32px（Figma の値） */
     display: flex;
     align-items: center;
-    gap: 32px;
+    gap: var(--space-32);
   }
 
   .nav-list {
     display: flex;
-    gap: 32px;
+    gap: var(--space-32);
   }
 
   .nav-link {
@@ -86,7 +86,7 @@ const navItems = [
     /* ロゴとボタンを1行目、メニューを2行目に回す */
     .header-inner {
       flex-wrap: wrap;
-      row-gap: 16px;
+      row-gap: var(--space-16);
     }
 
     .nav {
@@ -94,14 +94,14 @@ const navItems = [
       width: 100%;
       flex-direction: column;
       align-items: flex-start;
-      gap: 16px;
+      gap: var(--space-16);
     }
 
     .nav-list {
       /* 入りきらないメニューは横スクロールさせる（JavaScript のメニュー開閉は使わない） */
       width: 100%;
       overflow-x: auto;
-      gap: 24px;
+      gap: var(--space-24);
       white-space: nowrap;
     }
   }

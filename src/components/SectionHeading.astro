@@ -31,7 +31,7 @@ const { label, id, align = 'left' } = Astro.props;
     /* ラベルと H2 を縦に並べ、間を 12px あける（Figma の Heading と同じ） */
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-12);
   }
 
   /* 中央揃え（変わること・仕組みづくり） */

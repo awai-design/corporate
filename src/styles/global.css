@@ -99,19 +99,19 @@ body {
   /* 左右の外側の余白を自動にして、中央に寄せる */
   margin-inline: auto;
   /* margin-inline は左右の margin、padding-inline は左右の padding をまとめて書く書き方 */
-  padding-inline: 120px;
+  padding-inline: var(--space-120);
 }
 
 /* 1440px 未満：余白を「画面幅 − 1200px」の半分に縮める。ただし 40px より小さくしない */
 @media (max-width: 1439px) {
   .container {
-    padding-inline: max(40px, calc((100vw - 1200px) / 2));
+    padding-inline: max(var(--space-40), calc((100vw - 1200px) / 2));
   }
 }
 
 /* 1280px 未満（タブレット・スマホ）：1カラムになるので、余白は画面幅の 5%（20〜40px） */
 @media (max-width: 1279px) {
   .container {
-    padding-inline: clamp(20px, 5vw, 40px);
+    padding-inline: clamp(var(--space-24), 5vw, var(--space-40));
   }
 }

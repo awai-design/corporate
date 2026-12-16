@@ -43,8 +43,8 @@ const problems = [
 
 <style>
   .problems {
-    /* 上下の余白（Figma の値。あとでトークンにする） */
-    padding-block: 120px;
+    /* 上下の余白（tokens.css の --section-space など） */
+    padding-block: var(--section-space);
   }
 
   .problems-item {
@@ -54,10 +54,10 @@ const problems = [
     */
     display: grid;
     grid-template-columns: 260px 1fr;
-    column-gap: 40px;
+    column-gap: var(--space-40);
     /* 語と説明の上下の中央をそろえる */
     align-items: center;
-    padding-block: 36px;
+    padding-block: 36px; /* 段階の外（Figma の値） */
     /* 各項目の上に 1px の線（最後の項目の下には線がない） */
     border-top: 1px solid var(--color-text);
   }
@@ -82,15 +82,11 @@ const problems = [
     1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
   */
   @media (max-width: 1279px) {
-    .problems {
-      padding-block: 72px;
-    }
-
     /* 語と説明を縦に並べる */
     .problems-item {
       grid-template-columns: 1fr;
-      row-gap: 8px;
-      padding-block: 24px;
+      row-gap: var(--space-8);
+      padding-block: var(--space-24);
     }
 
     .problems-word {

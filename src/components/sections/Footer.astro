@@ -39,14 +39,14 @@ const links = [
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding-block: 56px 40px;
+    padding-block: var(--space-56) var(--space-40);
   }
 
   .footer-company {
     /* ロゴと会社情報を縦に並べ、間を 8px あける */
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   .footer-logo {
@@ -61,7 +61,7 @@ const links = [
   .footer-links {
     /* リンクを横に並べ、間を 28px あける */
     display: flex;
-    gap: 28px;
+    gap: 28px; /* 段階の外（Figma の値） */
   }
 
   .footer-links a {
@@ -83,13 +83,13 @@ const links = [
     /* 会社情報とリンクを縦に並べ、リンクは折り返す */
     .footer-inner {
       flex-direction: column;
-      gap: 32px;
-      padding-block: 48px 32px;
+      gap: var(--space-32);
+      padding-block: var(--space-56) var(--space-32);
     }
 
     .footer-links {
       flex-wrap: wrap;
-      gap: 12px 24px;
+      gap: var(--space-12) var(--space-24);
     }
   }
 </style>

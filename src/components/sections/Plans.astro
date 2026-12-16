@@ -86,15 +86,15 @@ const plans = [
 
 <style>
   .plans {
-    /* 上下の余白（Figma の値。あとでトークンにする） */
-    padding-block: 120px;
+    /* 上下の余白（tokens.css の --section-space など） */
+    padding-block: var(--section-space);
   }
 
   .plans-inner {
     /* 見出し・階段・単発のご依頼・リンクを縦に並べ、間を 56px あける */
     display: flex;
     flex-direction: column;
-    gap: 56px;
+    gap: var(--space-56);
   }
 
   .plans-stairs {
@@ -145,12 +145,12 @@ const plans = [
     /* ラベルと中身を横に並べ、上下の中央をそろえる。間は 24px */
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: var(--space-24);
   }
 
   .plans-links {
     display: flex;
-    gap: 40px;
+    gap: var(--space-40);
   }
 
   /*
@@ -159,12 +159,8 @@ const plans = [
     1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
   */
   @media (max-width: 1279px) {
-    .plans {
-      padding-block: 72px;
-    }
-
     .plans-inner {
-      gap: 40px;
+      gap: var(--space-40);
     }
 
     /* 階段の決まった大きさ・置き場所をやめ、カードを縦に並べる */
@@ -181,7 +177,7 @@ const plans = [
     .plans-steps {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: var(--space-16);
     }
 
     .plans-step,
@@ -196,12 +192,12 @@ const plans = [
     .plans-single {
       flex-direction: column;
       align-items: flex-start;
-      gap: 8px;
+      gap: var(--space-8);
     }
 
     .plans-links {
       flex-wrap: wrap;
-      gap: 16px 32px;
+      gap: var(--space-16) var(--space-32);
     }
   }
 </style>

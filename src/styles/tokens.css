@@ -179,3 +179,37 @@
     --text-h3-size: 19px;
   }
 }
+
+/*
+  ===== 余白 =====
+  4px と 8px を土台にした段階。名前の数字は値そのもの（--space-24 は 24px）。
+  名前を見れば値が分かるので、Figma の値と照らし合わせやすい。
+  段階に乗らない Figma の値（6・10・28・36・72px）は、使う場所にそのまま書き、
+  「段階の外（Figma の値）」とコメントを残す。
+*/
+:root {
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+  --space-120: 120px;
+
+  /* セクションの上下の余白。画面の幅で値が変わる */
+  --section-space: var(--space-120);
+  --section-space-lg: 140px; /* 段階の外（Figma の値）。最後の CTA など */
+}
+
+/* 狭い画面（1280px 未満）では、セクションの上下の余白を縮める。推定: ※要確認 */
+@media (max-width: 1279px) {
+  :root {
+    --section-space: 72px; /* 段階の外。推定 */
+    --section-space-lg: var(--space-80);
+  }
+}

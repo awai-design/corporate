@@ -57,8 +57,8 @@ const nodes = [
 
 <style>
   .system {
-    /* 上下の余白（Figma の値。あとでトークンにする） */
-    padding-block: 120px;
+    /* 上下の余白（tokens.css の --section-space など） */
+    padding-block: var(--section-space);
   }
 
   .system-inner {
@@ -66,7 +66,7 @@ const nodes = [
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 56px;
+    gap: var(--space-56);
   }
 
   .system-diagram {
@@ -115,7 +115,7 @@ const nodes = [
     width: 320px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 6px; /* 段階の外（Figma の値） */
   }
 
   /* 4つの置き場所（Figma の値） */
@@ -161,12 +161,8 @@ const nodes = [
     1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
   */
   @media (max-width: 1279px) {
-    .system {
-      padding-block: 72px;
-    }
-
     .system-inner {
-      gap: 40px;
+      gap: var(--space-40);
     }
 
     /* 図の決まった大きさ・置き場所をやめ、円の下に4項目を縦に並べる */
@@ -176,7 +172,7 @@ const nodes = [
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 32px;
+      gap: var(--space-32);
     }
 
     /* 点線は決まった位置を結ぶ線なので、縦並びでは消す */
@@ -194,7 +190,7 @@ const nodes = [
     .system-nodes {
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: var(--space-24);
       width: 100%;
     }
 

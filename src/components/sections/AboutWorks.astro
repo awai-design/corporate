@@ -95,15 +95,15 @@ const works = [
 
 <style>
   .about-works {
-    /* 上下の余白（Figma の値。あとでトークンにする） */
-    padding-block: 120px;
+    /* 上下の余白（tokens.css の --section-space など） */
+    padding-block: var(--section-space);
   }
 
   .about-works-inner {
     /* 淡間について と つくったもの の間は 96px */
     display: flex;
     flex-direction: column;
-    gap: 96px;
+    gap: var(--space-96);
   }
 
   /* ===== 淡間について ===== */
@@ -111,7 +111,7 @@ const works = [
     /* 写真・縦書きの見出し・文章を横に並べ、上端をそろえる。間は 64px */
     display: flex;
     align-items: flex-start;
-    gap: 64px;
+    gap: var(--space-64);
   }
 
   .about-photo {
@@ -150,7 +150,7 @@ const works = [
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: var(--space-24);
   }
 
   /* ===== つくったもの ===== */
@@ -158,7 +158,7 @@ const works = [
     /* 見出しの行とカードの間は 32px */
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: var(--space-32);
   }
 
   .works-head {
@@ -176,7 +176,7 @@ const works = [
   .works-list {
     /* カードを横に並べる。間は 24px */
     display: flex;
-    gap: 24px;
+    gap: var(--space-24);
     /* 上端をそろえる（説明の長さが違っても、カードを縦に伸ばさない） */
     align-items: flex-start;
     /* 箱からはみ出したカードは、横スクロールで見せる */
@@ -189,7 +189,7 @@ const works = [
     /* 中身を縦に並べ、間を 12px あける */
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-12);
   }
 
   .works-thumbnail {
@@ -205,18 +205,14 @@ const works = [
     1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
   */
   @media (max-width: 1279px) {
-    .about-works {
-      padding-block: 72px;
-    }
-
     .about-works-inner {
-      gap: 64px;
+      gap: var(--space-64);
     }
 
     /* 写真の右に縦書きの見出し、その下に文章を回す */
     .about {
       flex-wrap: wrap;
-      gap: 32px 24px;
+      gap: var(--space-32) var(--space-24);
     }
 
     .about-photo {
@@ -241,7 +237,7 @@ const works = [
     .works-head {
       flex-direction: column;
       align-items: flex-start;
-      gap: 16px;
+      gap: var(--space-16);
     }
 
     .works-note {

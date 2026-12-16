@@ -33,7 +33,7 @@ const { question } = Astro.props;
 <style>
   .faq-item {
     /* 上下の余白 28px と、上の 1px の線（Figma の値。最後の問の下には線がない） */
-    padding-block: 28px;
+    padding-block: 28px; /* 段階の外（Figma の値） */
     border-top: 1px solid var(--color-text);
   }
 
@@ -42,7 +42,7 @@ const { question } = Astro.props;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 24px;
+    gap: var(--space-24);
     /* マウスを載せたとき、押せることが分かる矢印の形にする */
     cursor: pointer;
     /* ブラウザが標準でつける「▶」の印を消す */
@@ -74,7 +74,7 @@ const { question } = Astro.props;
 
   .faq-answer {
     /* 質問と回答の間は 10px（Figma: FAQ/Item の値） */
-    margin-top: 10px;
+    margin-top: 10px; /* 段階の外（Figma の値） */
     color: var(--color-text-subtle);
   }
 
@@ -85,7 +85,7 @@ const { question } = Astro.props;
   */
   @media (max-width: 1279px) {
     .faq-item {
-      padding-block: 20px;
+      padding-block: var(--space-24);
     }
   }
 </style>

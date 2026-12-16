@@ -19,9 +19,9 @@ const { href } = Astro.props;
   .arrow-link {
     /* 文字と矢印を横に並べ、間を 8px あける */
     display: inline-flex;
-    gap: 8px;
+    gap: var(--space-8);
     /* 下の線との間を 4px あける */
-    padding-bottom: 4px;
+    padding-bottom: var(--space-4);
     /* 下に 1px の線。currentColor は「この要素の文字の色」の意味 */
     border-bottom: 1px solid currentColor;
     color: var(--color-text);

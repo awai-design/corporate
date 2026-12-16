@@ -25,7 +25,7 @@ const { href } = Astro.props;
     /* 文字の幅に合わせた大きさにし、ほかの文字と横に並べられるようにする */
     display: inline-flex;
     align-items: center;
-    padding: 16px 32px;
+    padding: var(--space-16) var(--space-32);
     /* 角を完全な丸にする（大きな値を入れると、高さの半分で丸くなる） */
     border-radius: 999px;
     /* 色は tokens.css のボタン用の変数。暗転のセクションの中では自動で反転する */
