@@ -98,15 +98,24 @@ body {
   max-width: calc(1200px + 120px * 2);
   /* 左右の外側の余白を自動にして、中央に寄せる */
   margin-inline: auto;
-  /* margin-inline は左右の margin、padding-inline は左右の padding をまとめて書く書き方 */
-  padding-inline: var(--space-120);
-}
+  /*
+    左右の余白は「使える幅 − 1200px」の半分。ただし 24px〜120px の間におさめる。
+    これで、1440px 以上では 120px、1440px より狭いと縮み（1280px で 40px）、中身は 1200px を保つ。
+    clamp(最小, 計算の値, 最大) は、計算の値を最小と最大の間におさめる書き方。
 
-/* 1440px 未満：余白を「画面幅 − 1200px」の半分に縮める。ただし 40px より小さくしない */
-@media (max-width: 1439px) {
-  .container {
-    padding-inline: max(var(--space-40), calc((100vw - 1200px) / 2));
-  }
+    100vw ではなく 100% を使う理由：
+    100vw はスクロールバーの幅（Windows などで約15px）も含むので、中身が 1185px になり、
+    幅 1200px の図が右の余白に 15px はみ出してしまう。
+    padding の % は親（body）の幅が基準で、スクロールバーを含まないので、中身がちょうど 1200px になる。
+
+    下限を 24px にする理由：
+    画面幅 1280px でスクロールバーが出ると、使える幅は 1265px ほどになる。
+    下限が 40px だと中身が 1200px に届かないので、下限を下げて 1200px を保つ。
+    スクロールバーがなければ、1280px 以上で計算の値は 40px 以上になるので、見た目は変わらない。
+
+    margin-inline は左右の margin、padding-inline は左右の padding をまとめて書く書き方
+  */
+  padding-inline: clamp(var(--space-24), calc((100% - 1200px) / 2), var(--space-120));
 }
 
 /* 1280px 未満（タブレット・スマホ）：1カラムになるので、余白は画面幅の 5%（20〜40px） */
