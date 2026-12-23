@@ -3,21 +3,16 @@
 // 右に縦書きの H1、左に手描きの絵とサブコピーと CTA。背景は生成り。
 import Button from '../Button.astro';
 import ArrowLink from '../ArrowLink.astro';
-
-// 手描きの絵。SVG ファイルを import すると、Astro が「部品」として扱い、
-// HTML の中に <svg> を直接埋め込む（<img> と違い、中の線を CSS から操作できる）。
-// ※仮: Figma AI で生成した仮の絵。最終形は未定。
-//   差し替えるときは first-view.svg を入れ替えるだけでよい（線は currentColor、
-//   塗りは var(--color-surface) などにしておくと、色が tokens.css に従う）
-import FirstViewIllust from '../../assets/illustrations/first-view.svg';
+// 手描きの絵。糸をほどく動きも、この部品の中にある
+import UntangleIllust from '../UntangleIllust.astro';
 ---
 
 <section class="first-view" aria-labelledby="first-view-heading">
   <div class="container fv-row">
     <div class="fv-left">
-      {/* 絵は文章を補う飾りなので、aria-hidden で読み上げソフトに読ませない */}
+      {/* 絵は文章を補う飾り。部品の中で aria-hidden にして、読み上げソフトに読ませない */}
       <div class="fv-illust">
-        <FirstViewIllust aria-hidden="true" />
+        <UntangleIllust />
       </div>
 
       {/* ※仮: サブコピーは仮の文言（Figma では「（※仮）」つき） */}
@@ -146,6 +141,38 @@ import FirstViewIllust from '../../assets/illustrations/first-view.svg';
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-16) var(--space-24);
+    }
+  }
+  /*
+    ===== 動き：ページを開いたとき =====
+    文字は絵の動きを待たせず、少し遅れてふわっと現れる（読む邪魔をしないため）。
+    絵の動きは UntangleIllust.astro にある。
+    動きの一覧は Claude Doc「トップページの動きの仕様（たたき台）」が正本。
+
+    prefers-reduced-motion: no-preference は「動きを減らす設定をしていない人」の意味。
+    設定している人には、このブロックが丸ごと効かず、最初から文字が見える。
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    /* 文字：H1 → サブコピーと CTA の順に、下から少しだけ浮かび上がる */
+    .fv-heading,
+    .fv-lead,
+    .fv-cta {
+      animation: fv-rise var(--motion-duration-base) var(--motion-ease) both;
+    }
+    .fv-heading { animation-delay: 300ms; }
+    .fv-lead { animation-delay: 600ms; }
+    .fv-cta { animation-delay: calc(600ms + var(--motion-stagger)); }
+  }
+
+  /* 文字が現れる：透明から、--motion-distance（16px）下から元の位置へ */
+  @keyframes fv-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-distance));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 </style>

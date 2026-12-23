@@ -15,6 +15,8 @@
   --color-kinari: #fbfaf5;       /* 生成り色（Figma: bg/生成り色） */
   --color-amairo: #d6c6af;       /* 亜麻色（Figma: surface/亜麻色） */
   --color-asahanada: #84b9cb;    /* 浅縹（Figma: accent/浅縹） */
+  --color-hanabairo: #fbd26b;    /* 花葉色（※仮: Figma の変数にはまだない） */
+  --color-hadairo: #fce2c4;      /* 肌色（※仮: Figma の変数にはまだない） */
   --color-binroujizome: #433d3c; /* 檳榔子染（Figma: text/檳榔子染） */
   --color-nibiiro: #727171;      /* 鈍色（Figma: text/鈍色） */
 
@@ -26,6 +28,8 @@
   --color-bg: var(--color-kinari);                /* ページの背景 */
   --color-surface: var(--color-amairo);           /* 色面（関わり方と進め方の背景など） */
   --color-accent: var(--color-asahanada);         /* 差し色（変わることの背景など）。この上に白い文字は載せない */
+  --color-skin: var(--color-hadairo);             /* ファーストビューの絵の手だけに使う肌色（※仮） */
+  --color-highlight: var(--color-hanabairo);      /* ファーストビューの絵の三角だけに使う黄色（※仮） */
   --color-text: var(--color-binroujizome);        /* 本文の文字 */
   --color-text-subtle: var(--color-nibiiro);      /* 補足の文字 */
   /* カードの地。地の色（--color-bg）とは別に持つ。
@@ -212,4 +216,23 @@
     --section-space: 72px; /* 段階の外。推定 */
     --section-space-lg: var(--space-80);
   }
+}
+
+/*
+  ===== 動き（モーション） =====
+  動きの速さと動き方も、色や余白と同じようにトークンにする。
+  値を変えるとページ全体の動きがそろって変わる。
+  推定: 試作の初期値。ブラウザで見ながら調整する（※要確認）
+  動きの一覧は Claude Doc「トップページの動きの仕様（たたき台）」が正本
+*/
+:root {
+  --motion-duration-short: 200ms;  /* ボタン、FAQ の開閉 */
+  --motion-duration-base: 600ms;   /* 文字やボックスがふわっと現れる */
+  --motion-duration-draw: 1600ms;  /* 手描きの線が描かれる */
+  --motion-stagger: 120ms;         /* いくつかを順に出すときの間隔 */
+  /* 共通の動き方。最初は速く、最後にゆっくり止まる（ease-out の仲間） */
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* 線を描くときの動き方。一定に近い速さで、ペンで描いているように見せる */
+  --motion-ease-draw: cubic-bezier(0.45, 0.05, 0.35, 1);
+  --motion-distance: 16px;         /* 現れるときに動く距離 */
 }
