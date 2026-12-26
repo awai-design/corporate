@@ -6,6 +6,12 @@
   "name": "awai-corporate",
   // Cloudflare の動きを、この日付の時点のものに固定する（勝手に変わらないようにするため）
   "compatibility_date": "2026-12-25",
+  // テスト用の URL（awai-corporate.〇〇.workers.dev）で見られるようにする。
+  // 画面で切り替えた設定が、次の公開で変わらないように、ここにも書いておく。
+  // ※要確認: 本番ドメインにつないだら、止めるかどうかを決める
+  "workers_dev": true,
+  // PR などの確認用の URL も使えるようにする
+  "preview_urls": true,
   // 公開するフォルダ。npm run build で作られる。
   // すべて静的なファイルなので、サーバー側のプログラム（main）やアダプターは要らない
   "assets": {
