@@ -7,6 +7,9 @@ dist/
 # Astro が自動で作る型の情報など
 .astro/
 
+# wrangler（Cloudflare の道具）が手元で作る一時ファイル
+.wrangler/
+
 # Mac が自動で作るファイル
 .DS_Store
 

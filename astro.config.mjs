@@ -1,5 +1,6 @@
 // Astro の設定ファイル。
-// ※要確認: ホスティング先は未定。決まったら、サイトの URL（site）などを書き足す
+// 公開の設定（Cloudflare）は wrangler.jsonc にある。
+// ※要確認: 本番のドメインが決まったら、サイトの URL（site）を書き足す
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({

@@ -1,0 +1,14 @@
+// Cloudflare（Workers の静的アセット配信）で公開するための設定。
+// GitHub の main に変更が入ると、Cloudflare がこのファイルを読んで公開する。
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Cloudflare の画面で作る Worker の名前と同じにする（違うとビルドが失敗する）
+  "name": "awai-corporate",
+  // Cloudflare の動きを、この日付の時点のものに固定する（勝手に変わらないようにするため）
+  "compatibility_date": "2026-12-25",
+  // 公開するフォルダ。npm run build で作られる。
+  // すべて静的なファイルなので、サーバー側のプログラム（main）やアダプターは要らない
+  "assets": {
+    "directory": "./dist"
+  }
+}
