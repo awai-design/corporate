@@ -1,0 +1,138 @@
+---
+// ファーストビューの「糸をほどく」絵と、その動き。
+// 形と時間の計算は scripts/untangle.ts、画面に映す処理は下の <script> にある。
+// HTML には最後の絵を書き出す。JavaScript が動かない環境でも、完成した絵が見える。
+import { frame, handFill, DURATION } from '../scripts/untangle';
+
+const last = frame(DURATION);
+
+// 人差し指の爪の線。手の甲と手首には線を入れない。
+// 輪郭は、つまむ動きで形が変わるので untangle.ts で計算する
+const nail = 'M271 146C274 145 279 148 282 150';
+const strandWidths = [2.2, 1.9, 1.8];
+---
+
+<svg
+  class="untangle"
+  viewBox="0 30 600 360"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  {last.strands.map((d, i) => <path data-strand d={d} stroke-width={strandWidths[i]} />)}
+
+  {/* 四角・丸・三角。糸が届く左の点から描き始める形にしてある */}
+  <path data-shape class="surface" pathLength="1" stroke-width="2.4" d="M498 116C498 108 499 101 498 93C512 92 530 94 546 93C547 108 545 124 546 139C530 140 513 138 498 139C497 131 498 124 498 116Z" />
+  <path data-shape class="accent" pathLength="1" stroke-width="2.4" d="M499 186C498 173 508 163 521 163C535 162 545 172 545 185C546 198 536 208 522 209C509 209 499 199 499 186Z" />
+  <path data-shape class="highlight" pathLength="1" stroke-width="2.4" d="M510 256C514 248 519 241 523 233C531 248 540 263 549 278C532 279 515 277 498 278C502 271 506 263 510 256Z" />
+
+  {/* 手は糸より手前。肌色で塗るので、後ろの糸は透けない */}
+  {
+    [
+      { transform: last.leftHand, outline: last.leftOutline },
+      { transform: last.rightHand, outline: last.rightOutline },
+    ].map(({ transform, outline }) => (
+      <g data-hand transform={transform}>
+        <path data-skin class="skin" stroke="none" d={handFill(outline)} />
+        <path data-outline d={outline} stroke-width="2.8" />
+        <path d={nail} stroke-width="1.4" />
+      </g>
+    ))
+  }
+</svg>
+
+<script>
+  import { frame, handFill, DURATION } from '../scripts/untangle';
+
+  const svg = document.querySelector<SVGSVGElement>('.untangle');
+  /* 動きを減らす設定の人には再生しない。HTML に書き出してある最後の絵が、そのまま見える */
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (svg && !reduced) {
+    const strands = svg.querySelectorAll<SVGPathElement>('[data-strand]');
+    const shapes = svg.querySelectorAll<SVGPathElement>('[data-shape]');
+    const hands = svg.querySelectorAll<SVGGElement>('[data-hand]');
+
+    /* t 秒の絵を画面に映す */
+    const show = (t: number) => {
+      const f = frame(t);
+      strands.forEach((el, i) => el.setAttribute('d', f.strands[i]));
+      shapes.forEach((el, i) => {
+        const { draw, fill } = f.shapes[i];
+        /* 輪郭は、点線の始まりをずらして端から描く（pathLength="1" なので線の長さは 1） */
+        el.style.strokeDasharray = '1 2';
+        el.style.strokeDashoffset = String(1 - draw);
+        el.style.opacity = draw > 0 ? '1' : '0';
+        el.style.fillOpacity = String(fill);
+      });
+      hands.forEach((el, i) => {
+        const outline = i === 0 ? f.leftOutline : f.rightOutline;
+        el.setAttribute('transform', i === 0 ? f.leftHand : f.rightHand);
+        el.querySelector('[data-outline]')!.setAttribute('d', outline);
+        el.querySelector('[data-skin]')!.setAttribute('d', handFill(outline));
+        el.style.opacity = String(f.handOpacity);
+      });
+    };
+
+    /* 再生：画面が描き直されるたびに、進んだ時間のぶんだけ t を進める */
+    const play = () => {
+      let t = 0;
+      let before: number | undefined;
+      const tick = (now: number) => {
+        /* 1回に進むのは 0.1 秒まで。別のタブから戻ったときに、途中を飛ばさないため */
+        t = Math.min(DURATION, t + Math.min(0.1, (now - (before ?? now)) / 1000));
+        before = now;
+        show(t);
+        if (t < DURATION) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    /* 最初のコマにしてから見せる（隠しておく理由は、下の <style> を参照） */
+    show(0);
+    svg.dataset.ready = '';
+
+    /* 絵の半分が画面に入ったら、1回だけ再生する（スマホでは絵が見出しの下にあるため） */
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        play();
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(svg);
+  }
+</script>
+
+<style>
+  .untangle {
+    display: block;
+    width: 100%;
+    max-width: 600px; /* Figma の絵の幅 */
+    height: auto;
+    color: var(--color-text);
+  }
+  .surface { fill: var(--color-surface); }
+  .accent { fill: var(--color-accent); }
+  .highlight { fill: var(--color-highlight); }
+  .skin { fill: var(--color-skin); }
+
+  /*
+    再生が始まる前に、最後の絵が一瞬見えるのを防ぐ。
+    JavaScript が使えて、動きを減らす設定でない人にだけ、準備ができるまで隠す。
+    読み込みに失敗しても絵が消えたままにならないよう、3秒たったら必ず見せる
+  */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .untangle:not([data-ready]) {
+      animation: untangle-wait 3s step-end;
+    }
+  }
+  @keyframes untangle-wait {
+    from { visibility: hidden; }
+    to { visibility: visible; }
+  }
+</style>

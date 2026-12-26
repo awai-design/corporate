@@ -1,0 +1,33 @@
+---
+// トップページ（/）。
+// src/pages/ の中のファイル名が、そのまま URL になる（index.astro → /）。
+// 共通の枠（<head> やフォントの読み込み）は BaseLayout に任せ、
+// ここではセクションの部品を上から順に並べるだけにする。
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/sections/Header.astro';
+import FirstView from '../components/sections/FirstView.astro';
+import Problems from '../components/sections/Problems.astro';
+import Changes from '../components/sections/Changes.astro';
+import System from '../components/sections/System.astro';
+import Plans from '../components/sections/Plans.astro';
+import AboutWorks from '../components/sections/AboutWorks.astro';
+import Faq from '../components/sections/Faq.astro';
+import FinalCta from '../components/sections/FinalCta.astro';
+import Footer from '../components/sections/Footer.astro';
+---
+
+<BaseLayout>
+  <Header />
+  {/* <main> はページの主な内容。1ページに1つだけ置く */}
+  <main>
+    <FirstView />
+    <Problems />
+    <Changes />
+    <System />
+    <Plans />
+    <AboutWorks />
+    <Faq />
+    <FinalCta />
+  </main>
+  <Footer />
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+// 8 最後の CTA（Figma: 23:187）
+// 檳榔子染の地（暗転）に、大きな一文・ボタン・メールの案内を中央にそろえて置く。
+// 見た目は 見出し/H1 だが、H1 はファーストビューだけと決めているので、タグは H2 にする。
+import Button from '../Button.astro';
+---
+
+<section class="final-cta theme-dark" aria-labelledby="final-cta-heading">
+  <div class="container final-cta-inner">
+    {/* ※仮: 仮の文言（Figma の「（※仮）」は画面に出さない） */}
+    <h2 class="text-h1" id="final-cta-heading">まずは30分、<br />話してみませんか。</h2>
+    {/*
+      .theme-dark の中なので、ボタンは生成りの地に檳榔子染の文字に反転する（tokens.css）
+      推定: ボタンの文言は Figma の幅（291px）からファーストビューと同じと判断。※要確認
+    */}
+    <Button href="#">はじめの整理プラン（無料・30分）</Button>
+    <p class="text-small">
+      メールでのご相談：<a href="mailto:k.oda@awainc.jp">k.oda@awainc.jp</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .final-cta {
+    /* 上下 140px の余白（tokens.css の --section-space など） */
+    padding-block: var(--section-space-lg);
+  }
+
+  .final-cta-inner {
+    /* 中身を縦に並べ、左右の中央にそろえる。間は 32px */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-32);
+    text-align: center;
+  }
+
+</style>

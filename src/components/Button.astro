@@ -1,0 +1,44 @@
+---
+// ボタン（Figma: Button/Primary）
+// 使い方：<Button href="/contact">無料で相談する</Button>
+// 行き先はページなので、<button> ではなく <a>（リンク）で作る。
+// <button> は、フォームの送信など「その場で何かを実行する」ときに使うタグ。
+
+interface Props {
+  href: string; // 行き先の URL
+}
+
+const { href } = Astro.props;
+---
+
+{/* 文字は <slot /> に入る。.text-label で 本文/Label の文字のスタイルを当てる */}
+<a class="button text-label" href={href}>
+  <slot />
+</a>
+
+<style>
+  /*
+    この <style> の中の CSS は、この部品の中だけに効く（Astro が自動で範囲を閉じる）。
+    ほかの場所に .button というクラスがあっても、影響しない。
+  */
+  .button {
+    /* 文字の幅に合わせた大きさにし、ほかの文字と横に並べられるようにする */
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-16) var(--space-32);
+    /* 角を完全な丸にする（大きな値を入れると、高さの半分で丸くなる） */
+    border-radius: 999px;
+    /* 色は tokens.css のボタン用の変数。暗転のセクションの中では自動で反転する */
+    background-color: var(--color-button-bg);
+    color: var(--color-button-text);
+    /* リンクの下線を消す */
+    text-decoration: none;
+    /* ※要確認: マウスを載せたときの見た目は Figma にない。仮の案 */
+    transition: opacity 0.2s;
+  }
+
+  /* マウスを載せたとき：少し薄くする（※要確認: 仮の案） */
+  .button:hover {
+    opacity: 0.8;
+  }
+</style>

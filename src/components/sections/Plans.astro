@@ -1,0 +1,203 @@
+---
+// 5 関わり方と進め方（Figma: 23:88）
+// 亜麻色の地。プランのカード3枚と「04 見直す」を、階段の形に並べる。
+import SectionHeading from '../SectionHeading.astro';
+import PlanCard from '../PlanCard.astro';
+import ArrowLink from '../ArrowLink.astro';
+
+// 階段の線（飾り）
+// ※要確認: Figma では「手描き風に差し替え予定」。いまは Figma のベクターの形のまま
+import StairLine from '../../assets/illustrations/stair-line.svg';
+
+// 3つのプラン（文言は Figma のまま。金額は出さない）
+// step は階段の段（CSS のクラス名で置き場所を決める）
+const plans = [
+  {
+    step: 1,
+    tag: '無料・30分',
+    title: '01 はじめの整理プラン',
+    outcome: '何が課題なのかがわかる',
+    deliverable: '相談メモ（課題の整理と打ち手の方向性）',
+  },
+  {
+    step: 2,
+    tag: '2週間',
+    title: '02 デザインの棚卸しプラン',
+    outcome: 'どの順番で、どう解決するかがわかる',
+    deliverable: '棚卸しレポートと概算見積',
+  },
+  {
+    step: 3,
+    tag: '月額・1ヶ月〜',
+    title: '03 仕組みづくり伴走プラン',
+    outcome: 'ルールやテンプレートをつくり、使えるまで伴走',
+    deliverable: 'ルール、テンプレート、ガイドライン、AI制作フローなど',
+  },
+];
+---
+
+{/* .theme-surface：地を亜麻色にし、補足の文字を檳榔子染に切り替える（tokens.css） */}
+<section class="plans theme-surface" aria-labelledby="plans-heading">
+  <div class="container plans-inner">
+    {/* ※仮: 見出しは仮の文言（Figma では「（※仮）」つき） */}
+    <SectionHeading label="関わり方と進め方" id="plans-heading">
+      小さくはじめて、<br />必要なぶんだけ。
+    </SectionHeading>
+
+    {/*
+      階段の図の箱（1200×620px）。position: relative をつけて、中の要素を置く基準にする。
+      ※要確認: 箱の大きさが決まっているので、狭い画面ではスマホ幅の作業で組み直す
+    */}
+    <div class="plans-stairs">
+      <StairLine class="plans-stair-line" aria-hidden="true" />
+
+      {/* 01〜04 は順番に意味があるので、順番のあるリスト（<ol>）にする */}
+      <ol class="plans-steps">
+        {plans.map((plan) => (
+          <li class:list={['plans-step', `is-step-${plan.step}`]}>
+            <PlanCard
+              tag={plan.tag}
+              title={plan.title}
+              outcome={plan.outcome}
+              deliverable={plan.deliverable}
+            />
+          </li>
+        ))}
+        <li class="plans-step is-step-4 text-small">
+          04 見直す<br />使ってみて、合わないところを一緒に直す
+          {/* 「↻」は飾りなので読み上げない */}
+          <span aria-hidden="true">↻</span>
+        </li>
+      </ol>
+    </div>
+
+    {/* 単発のご依頼。ラベルと中身の組なので <dl> */}
+    <dl class="plans-single">
+      <dt class="text-label">単発のご依頼</dt>
+      <dd>簡易サイト制作／UI・Web・ブランディングのプロジェクト</dd>
+    </dl>
+
+    <div class="plans-links">
+      <ArrowLink href="#">棚卸しレポートの見本を見る</ArrowLink>
+      <ArrowLink href="#">サービスと料金を見る</ArrowLink>
+    </div>
+  </div>
+</section>
+
+<style>
+  .plans {
+    /* 上下の余白（tokens.css の --section-space など） */
+    padding-block: var(--section-space);
+  }
+
+  .plans-inner {
+    /* 見出し・階段・単発のご依頼・リンクを縦に並べ、間を 56px あける */
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-56);
+  }
+
+  .plans-stairs {
+    /* 中の要素を置くときの基準の箱（Figma の値） */
+    position: relative;
+    width: 1200px;
+    height: 620px;
+    /* 段の線の色（SVG の currentColor） */
+    color: var(--color-text);
+  }
+
+  .plans-stair-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .plans-step {
+    position: absolute;
+  }
+
+  /* 段ごとの置き場所（Figma の値）。右に行くほど上がる */
+  .plans-step.is-step-1 {
+    top: 330px;
+    left: 0;
+    width: 370px;
+  }
+
+  .plans-step.is-step-2 {
+    top: 180px;
+    left: 415px;
+    width: 370px;
+  }
+
+  .plans-step.is-step-3 {
+    top: 30px;
+    left: 830px;
+    width: 370px;
+  }
+
+  /* 04 見直す：03 のカードの下の、段の線の下に置く */
+  .plans-step.is-step-4 {
+    top: 350px;
+    left: 830px;
+  }
+
+  .plans-single {
+    /* ラベルと中身を横に並べ、上下の中央をそろえる。間は 24px */
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+  }
+
+  .plans-links {
+    display: flex;
+    gap: var(--space-40);
+  }
+
+  /*
+    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
+    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
+    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+  */
+  @media (max-width: 1279px) {
+    .plans-inner {
+      gap: var(--space-40);
+    }
+
+    /* 階段の決まった大きさ・置き場所をやめ、カードを縦に並べる */
+    .plans-stairs {
+      width: 100%;
+      height: auto;
+    }
+
+    /* 階段の線は決まった位置の線なので、縦並びでは消す */
+    .plans-stair-line {
+      display: none;
+    }
+
+    .plans-steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-16);
+    }
+
+    .plans-step,
+    .plans-step.is-step-1,
+    .plans-step.is-step-2,
+    .plans-step.is-step-3,
+    .plans-step.is-step-4 {
+      position: static;
+      width: auto;
+    }
+
+    .plans-single {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-8);
+    }
+
+    .plans-links {
+      flex-wrap: wrap;
+      gap: var(--space-16) var(--space-32);
+    }
+  }
+</style>

@@ -1,0 +1,21 @@
+# npm で取り寄せた部品（package.json から何度でも作り直せるので記録しない）
+node_modules/
+
+# npm run build で作られる公開用のファイル（毎回作り直すので記録しない）
+dist/
+
+# Astro が自動で作る型の情報など
+.astro/
+
+# wrangler（Cloudflare の道具）が手元で作る一時ファイル
+.wrangler/
+
+# Mac が自動で作るファイル
+.DS_Store
+
+# 鍵などを書く環境変数のファイル（公開しない）
+.env
+.env.*
+
+# Claude Code の開発サーバー起動設定（このパソコンのパスが入るので記録しない）
+.claude/launch.json

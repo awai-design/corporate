@@ -1,0 +1,5 @@
+<!-- 檳榔子染の円に、生成り色で「淡」の字 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <circle cx="16" cy="16" r="16" fill="#433d3c"/>
+  <text x="16" y="22" font-size="18" text-anchor="middle" fill="#fbfaf5" font-family="serif">淡</text>
+</svg>

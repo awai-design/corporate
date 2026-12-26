@@ -1,0 +1,178 @@
+---
+// 1 ファーストビュー（Figma: 22:94）
+// 右に縦書きの H1、左に手描きの絵とサブコピーと CTA。背景は生成り。
+import Button from '../Button.astro';
+import ArrowLink from '../ArrowLink.astro';
+// 手描きの絵。糸をほどく動きも、この部品の中にある
+import UntangleIllust from '../UntangleIllust.astro';
+---
+
+<section class="first-view" aria-labelledby="first-view-heading">
+  <div class="container fv-row">
+    <div class="fv-left">
+      {/* 絵は文章を補う飾り。部品の中で aria-hidden にして、読み上げソフトに読ませない */}
+      <div class="fv-illust">
+        <UntangleIllust />
+      </div>
+
+      {/* ※仮: サブコピーは仮の文言（Figma では「（※仮）」つき） */}
+      <p class="fv-lead">
+        資料づくり、開発との受け渡し、プロトタイプ。ふわっとした困りごとの間に入って、チームが迷わず進める形にします。
+      </p>
+
+      <div class="fv-cta">
+        <Button href="#">はじめの整理プラン（無料・30分）</Button>
+        <ArrowLink href="#">サービスを見る</ArrowLink>
+      </div>
+    </div>
+
+    {/*
+      H1（ページで1つだけ）。縦書きは CSS の writing-mode で行う。
+      Figma は1文字ずつ改行して縦に見せているが、コードでは文のまま書き、
+      行の区切りだけ <br /> で入れる。読み上げソフトには1つの文として伝わる。
+    */}
+    <h1 class="fv-heading" id="first-view-heading">
+      デザインで、<br />チームの仕事を<br />もっと軽く。
+    </h1>
+  </div>
+</section>
+
+<style>
+  .first-view {
+    /* 上下の余白（tokens.css の --section-space など） */
+    padding-block: var(--space-64) var(--section-space-lg);
+  }
+
+  .fv-row {
+    /* 左のまとまりと H1 を横に並べ、下端をそろえる（Figma: 間 80px・下揃え） */
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-80);
+  }
+
+  .fv-left {
+    /* 絵・サブコピー・CTA を縦に並べ、間を 32px あける */
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-32);
+  }
+
+  .fv-illust {
+    /* 絵の枠は 640×400px。絵の本体（600×360px）を中央に置く（Figma の値） */
+    width: 640px;
+    height: 400px;
+    display: grid;
+    place-items: center;
+    /* 絵の線の色（SVG の currentColor）は、この文字の色になる */
+    color: var(--color-text);
+  }
+
+  .fv-lead {
+    /* サブコピーの幅（Figma の値） */
+    max-width: 560px;
+  }
+
+  .fv-cta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-32);
+  }
+
+  .fv-heading {
+    /* 縦書き。vertical-rl は「縦に書き、行は右から左へ進む」の意味 */
+    writing-mode: vertical-rl;
+    font-family: var(--font-heading);
+    /* Figma の H1 の文字スタイル（56px）ではなく、ファーストビューの値 64px を使う */
+    font-size: 64px;
+    font-weight: var(--text-h1-weight);
+    /*
+      縦書きでは「行の高さ」が「行と行の左右の間隔」になる。
+      Figma は 1行の幅 64px ＋ 行の間 20px ＝ 84px ごとに並ぶので、84 ÷ 64 ＝ 1.3125
+    */
+    line-height: 1.3125;
+    /*
+      縦書きの文字の間隔は「文字の大きさ＋字間」で決まる。
+      Figma は1文字を1行として約 75.5px ごとに並べているので、
+      字間を 0.18em（64 × 0.18 ≒ 11.5px）にして見た目を合わせる
+    */
+    letter-spacing: 0.18em;
+    /*
+      行の高さ 84px のうち、文字（64px）の左右に 10px ずつ余白ができる。
+      いちばん右の行の文字の右端を、Figma と同じくコンテンツの右端にそろえるため、
+      右側の余白 10px ぶんだけ外にずらす
+    */
+    margin-right: -10px;
+    /* 横幅が足りないときも、H1 は縮めない */
+    flex-shrink: 0;
+  }
+
+  /*
+    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
+    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
+    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+  */
+  @media (max-width: 1279px) {
+    .first-view {
+      padding-block: var(--space-32) var(--section-space);
+    }
+
+    /* 縦書きの見出しを上に、絵・文章・ボタンをその下に縦に並べる */
+    .fv-row {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: var(--space-40);
+    }
+
+    .fv-heading {
+      /* 縦書きのまま、右寄せで置く */
+      align-self: flex-end;
+      font-size: 40px;
+    }
+
+    .fv-illust {
+      /* 絵は横幅いっぱいにし、縦横の比（640:400）を保つ */
+      width: 100%;
+      height: auto;
+      aspect-ratio: 640 / 400;
+    }
+
+    .fv-cta {
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-16) var(--space-24);
+    }
+  }
+  /*
+    ===== 動き：ページを開いたとき =====
+    文字は絵の動きを待たせず、少し遅れてふわっと現れる（読む邪魔をしないため）。
+    絵の動きは UntangleIllust.astro にある。
+    動きの一覧は Claude Doc「トップページの動きの仕様（たたき台）」が正本。
+
+    prefers-reduced-motion: no-preference は「動きを減らす設定をしていない人」の意味。
+    設定している人には、このブロックが丸ごと効かず、最初から文字が見える。
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    /* 文字：H1 → サブコピーと CTA の順に、下から少しだけ浮かび上がる */
+    .fv-heading,
+    .fv-lead,
+    .fv-cta {
+      animation: fv-rise var(--motion-duration-base) var(--motion-ease) both;
+    }
+    .fv-heading { animation-delay: 300ms; }
+    .fv-lead { animation-delay: 600ms; }
+    .fv-cta { animation-delay: calc(600ms + var(--motion-stagger)); }
+  }
+
+  /* 文字が現れる：透明から、--motion-distance（16px）下から元の位置へ */
+  @keyframes fv-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-distance));
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
