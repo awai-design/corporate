@@ -15,8 +15,8 @@
   --color-kinari: #fbfaf5;       /* 生成り色（Figma: bg/生成り色） */
   --color-amairo: #d6c6af;       /* 亜麻色（Figma: surface/亜麻色） */
   --color-asahanada: #84b9cb;    /* 浅縹（Figma: accent/浅縹） */
-  --color-hanabairo: #fbd26b;    /* 花葉色（※仮: Figma の変数にはまだない） */
-  --color-hadairo: #fce2c4;      /* 肌色（※仮: Figma の変数にはまだない） */
+  --color-hanabairo: #fbd26b;    /* 花葉色（Figma: illust/花葉色。※仮） */
+  --color-hadairo: #fce2c4;      /* 肌色（Figma: illust/肌色。※仮） */
   --color-binroujizome: #433d3c; /* 檳榔子染（Figma: text/檳榔子染） */
   --color-nibiiro: #727171;      /* 鈍色（Figma: text/鈍色） */
 
