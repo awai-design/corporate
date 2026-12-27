@@ -1,9 +1,13 @@
 // Astro の設定ファイル。
 // 公開の設定（Cloudflare）は wrangler.jsonc にある。
-// ※要確認: 本番のドメインが決まったら、サイトの URL（site）を書き足す
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
+  // 本番のサイトの URL。正式な URL（canonical）やサイトマップを作るときの基準になる。
+  // ドメインはまだつないでいないので、いまこの URL を開いてもこのサイトは出ない。
+  // ※要確認: www の扱い。推奨は「www なしを正とし、www 付きは www なしへ転送する」
+  site: 'https://awainc.jp',
+
   // フォントの設定（Astro のフォント機能）
   // ビルドのときに Google Fonts からフォントのファイルを取り寄せ、
   // 自分のサイトから配信する。表示のたびに Google へアクセスしなくて済む。
