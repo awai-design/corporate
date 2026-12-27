@@ -15,8 +15,8 @@
   --color-kinari: #fbfaf5;       /* 生成り色（Figma: bg/生成り色） */
   --color-amairo: #d6c6af;       /* 亜麻色（Figma: surface/亜麻色） */
   --color-asahanada: #84b9cb;    /* 浅縹（Figma: accent/浅縹） */
-  --color-hanabairo: #fbd26b;    /* 花葉色（Figma: illust/花葉色。※仮） */
-  --color-hadairo: #fce2c4;      /* 肌色（Figma: illust/肌色。※仮） */
+  --color-hanabairo: #fbd26b;    /* 花葉色（Figma: illust/花葉色） */
+  --color-hadairo: #fce2c4;      /* 肌色（Figma: illust/肌色） */
   --color-binroujizome: #433d3c; /* 檳榔子染（Figma: text/檳榔子染） */
   --color-nibiiro: #727171;      /* 鈍色（Figma: text/鈍色） */
 
@@ -28,8 +28,8 @@
   --color-bg: var(--color-kinari);                /* ページの背景 */
   --color-surface: var(--color-amairo);           /* 色面（関わり方と進め方の背景など） */
   --color-accent: var(--color-asahanada);         /* 差し色（変わることの背景など）。この上に白い文字は載せない */
-  --color-skin: var(--color-hadairo);             /* ファーストビューの絵の手だけに使う肌色（※仮） */
-  --color-highlight: var(--color-hanabairo);      /* ファーストビューの絵の三角だけに使う黄色（※仮） */
+  --color-skin: var(--color-hadairo);             /* ファーストビューの絵の手だけに使う肌色 */
+  --color-highlight: var(--color-hanabairo);      /* ファーストビューの絵の三角だけに使う黄色 */
   --color-text: var(--color-binroujizome);        /* 本文の文字 */
   --color-text-subtle: var(--color-nibiiro);      /* 補足の文字 */
   /* カードの地。地の色（--color-bg）とは別に持つ。
