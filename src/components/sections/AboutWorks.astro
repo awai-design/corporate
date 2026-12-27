@@ -1,7 +1,7 @@
 ---
 // 6 淡間について／つくったもの（Figma: 23:130）
 // 檳榔子染の地（暗転）の帯の中に、2つのまとまりを置く。
-//   上：淡間について（写真の枠・縦書きの H2・文章）
+//   上：淡間について（縦書きの H2・文章。Figma にある代表の写真は、いったんなし）
 //   下：つくったもの（見出しの行・横にスクロールする作品カード4枚）
 // H2 が2つあり、意味のうえでは別のまとまりなので、<section> を2つに分ける。
 import SectionHeading from '../SectionHeading.astro';
@@ -44,11 +44,10 @@ const works = [
     {/* ===== 淡間について ===== */}
     <section class="about" aria-labelledby="about-heading">
       {/*
-        写真の枠。※要確認: 代表の写真はまだない。枠だけ置く
-        （Figma のメモ：写真に手描きの線を添える）
-        中身のない飾りの枠なので、読み上げソフトに読ませない
+        代表の写真を差し込む場所。写真はいったんなしにしたので、枠も置いていない。
+        戻すときは、ここ（見出しの前）に写真を置き、下の CSS の .about の列を1つ増やす。
+        Figma の大きさは 400×500px・角丸 12px・見出しとの間 64px（メモ：写真に手描きの線を添える）
       */}
-      <div class="about-photo" aria-hidden="true"></div>
 
       {/* 縦書きの H2。ファーストビューの H1 と同じ考え方で書く */}
       <h2 class="about-heading" id="about-heading">話す人と、<br />つくる人が同じ。</h2>
@@ -108,25 +107,23 @@ const works = [
 
   /* ===== 淡間について ===== */
   .about {
-    /* 写真・縦書きの見出し・文章を横に並べ、上端をそろえる。間は 64px */
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-64);
-  }
-
-  .about-photo {
-    /* 写真の枠（Figma の値） */
-    width: 400px;
-    height: 500px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background-color: var(--color-placeholder);
+    /*
+      縦書きの見出しを左、文章を右に置き、上端をそろえる。
+      写真がないので Figma とは違う並べ方。
+      左の列 360px・間 80px は、困りごと・よくある質問の2カラム（StickyColumns）と同じ値。
+      文章の左端が、ほかのセクションの右の列とそろう
+    */
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    align-items: start;
+    gap: var(--space-80);
   }
 
   .about-heading {
     /* 縦書き。行は右から左へ進む */
     writing-mode: vertical-rl;
-    flex-shrink: 0;
+    /* 列の幅いっぱいに広げず、文字の幅のまま左に寄せる（広げると、縦書きの1行目が列の右端に寄る） */
+    justify-self: start;
     font-family: var(--font-heading);
     /* 文字のスタイルにない大きさ。Figma の値 40px */
     font-size: 40px;
@@ -146,8 +143,8 @@ const works = [
   }
 
   .about-copy {
-    /* 残りの幅（Figma: 576px）を使い、中身を縦に並べる。間は 24px */
-    flex: 1;
+    /* 中身を縦に並べる。間は 24px。1行が長くなりすぎないよう、幅は 640px まで */
+    max-width: 640px;
     display: flex;
     flex-direction: column;
     gap: var(--space-24);
@@ -209,28 +206,14 @@ const works = [
       gap: var(--space-64);
     }
 
-    /* 写真の右に縦書きの見出し、その下に文章を回す */
+    /* 横並びのまま、見出しの列を文字の幅まで縮め、残りを文章に使う */
     .about {
-      flex-wrap: wrap;
-      gap: var(--space-32) var(--space-24);
-    }
-
-    .about-photo {
-      /* 写真は残りの幅を使い、縦横の比（400:500）を保つ。最大 400px */
-      flex: 1;
-      max-width: 400px;
-      width: auto;
-      height: auto;
-      aspect-ratio: 400 / 500;
+      grid-template-columns: auto 1fr;
+      gap: var(--space-24);
     }
 
     .about-heading {
       font-size: 28px;
-    }
-
-    .about-copy {
-      /* 文章は次の行に、横幅いっぱいで置く */
-      flex-basis: 100%;
     }
 
     /* 見出しと注記を縦に並べる */
