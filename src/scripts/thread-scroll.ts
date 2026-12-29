@@ -219,9 +219,11 @@ export function startThread() {
     /*
       ほどける進み具合。
       画面を留めるときは留めている間に、留めないときは、よれが画面を通る間に進む。
+      留めないとき（スマホ）は、よれの中心が画面の上から 60% に来たら始まり、5% で終わる。
+      試作の「20% で終わる」は実機で速く感じたので、約1.4倍の長さに伸ばした（2026-12-30）
       ※要確認: ほどける速さは、本物の画面で見て微調整する
     */
-    const k = still ? 0 : pinned ? seg(s, V * 0.1, V * 1.05) : seg(s, knot.y - V * 0.6, knot.y - V * 0.2);
+    const k = still ? 0 : pinned ? seg(s, V * 0.1, V * 1.05) : seg(s, knot.y - V * 0.6, knot.y - V * 0.05);
     /* よれを描き終わったあとの糸は、箱の下端まで伸びる（画面を留めるときは、箱が画面と一緒に止まっている） */
     yarn.setAttribute('d', yarnPath({ progress: k, tip, sway, x: x2, height: stageH, knot }));
 
