@@ -7,7 +7,11 @@ import ArrowLink from '../ArrowLink.astro';
 import UntangleIllust from '../UntangleIllust.astro';
 ---
 
-<section class="first-view" aria-labelledby="first-view-heading">
+<section class="first-view" data-thread="fv" aria-labelledby="first-view-heading">
+  {/* 絵の三角から画面の下へ伸びる糸（飾り）。形は scripts/thread-scroll.ts が書く */}
+  <svg class="thread-layer" aria-hidden="true">
+    <path data-thread="thread-fv" class="thread-draw" pathLength="1"></path>
+  </svg>
   <div class="container fv-row">
     <div class="fv-left">
       {/* 絵は文章を補う飾り。部品の中で aria-hidden にして、読み上げソフトに読ませない */}
@@ -40,7 +44,10 @@ import UntangleIllust from '../UntangleIllust.astro';
 <style>
   .first-view {
     /* 上下の余白（tokens.css の --section-space など） */
-    padding-block: var(--space-64) var(--section-space-lg);
+    /* 下の 260px は、糸が次の通り道（困りごとの見出しと3語の間）へ移るための余白 */
+    padding-block: var(--space-64) 260px;
+    /* 糸を重ねるときの基準 */
+    position: relative;
   }
 
   .fv-row {
@@ -114,7 +121,7 @@ import UntangleIllust from '../UntangleIllust.astro';
   */
   @media (max-width: 1279px) {
     .first-view {
-      padding-block: var(--space-32) var(--section-space);
+      padding-top: var(--space-32);
     }
 
     /* 縦書きの見出しを上に、絵・文章・ボタンをその下に縦に並べる */
@@ -143,6 +150,14 @@ import UntangleIllust from '../UntangleIllust.astro';
       gap: var(--space-16) var(--space-24);
     }
   }
+
+  /* 960px 未満：糸は右の余白をまっすぐ下りるので、下の余白は少なくてよい */
+  @media (max-width: 959px) {
+    .first-view {
+      padding-bottom: var(--space-96);
+    }
+  }
+
   /*
     ===== 動き：ページを開いたとき =====
     文字は絵の動きを待たせず、少し遅れてふわっと現れる（読む邪魔をしないため）。

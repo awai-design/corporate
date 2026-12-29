@@ -19,7 +19,17 @@ const nodes = [
 ];
 ---
 
-<section class="system" aria-labelledby="system-heading">
+<section class="system" data-thread="system" aria-labelledby="system-heading">
+  {/*
+    前の場面から来た糸が、図の中央の丸を描く（飾り）。形は scripts/thread-scroll.ts が書く。
+    disc：丸の中の色　lead：丸まで下りる糸　ring：丸の線
+    ※要確認: 丸から先（4つの項目へ分かれる動き）は、この入口を確かめてから考える
+  */}
+  <svg class="thread-layer" aria-hidden="true">
+    <path data-thread="disc" class="system-disc"></path>
+    <path data-thread="lead" class="thread-draw" pathLength="1"></path>
+    <path data-thread="ring" class="thread-draw" pathLength="1"></path>
+  </svg>
   <div class="container system-inner">
     <SectionHeading label="仕組みづくり" id="system-heading" align="center">
       その方法が、デザインの仕組みづくり。
@@ -35,7 +45,8 @@ const nodes = [
       <SystemLines class="system-lines" aria-hidden="true" />
 
       {/* 中央の丸と、その中の言葉 */}
-      <div class="system-center">
+      <div class="system-center" data-thread="hub">
+        {/* 仮の丸。糸が丸を描けるときは隠す（JavaScript が動かないときだけ見える） */}
         <SystemCircle class="system-circle" aria-hidden="true" />
         <p class="system-center-text text-h3">チームの<br />デザインの仕組み</p>
       </div>
@@ -59,6 +70,22 @@ const nodes = [
   .system {
     /* 上下の余白（tokens.css の --section-space など） */
     padding-block: var(--section-space);
+    /* 糸を重ねるときの基準 */
+    position: relative;
+  }
+
+  /* 960px 以上：糸が見出しの左へよけるための余白（推定。試作は画面の高さの 22%） */
+  @media (min-width: 960px) {
+    .system {
+      padding-top: 200px;
+    }
+  }
+
+  .system-disc {
+    /* 丸を描き終わるころに、色が出る */
+    fill: var(--color-accent);
+    stroke: none;
+    opacity: 0;
   }
 
   .system-inner {
@@ -101,6 +128,11 @@ const nodes = [
     /* 丸の絵は、言葉の後ろに重ねる */
     position: absolute;
     inset: 0; /* top・right・bottom・left をすべて 0 にする書き方 */
+  }
+
+  /* 糸の準備ができたら、仮の丸を隠す（丸が二重にならないように） */
+  :global(html[data-thread-ready]) .system-circle {
+    display: none;
   }
 
   .system-center-text {

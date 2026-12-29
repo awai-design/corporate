@@ -1,0 +1,215 @@
+---
+// 2 困りごと（いま）→ 3 変わること（これから）
+// ファーストビューから来た糸がここでよれていて、スクロールするとほどけ、
+// 困りごとの言葉が、変わったあとの言葉へ上から順に入れ替わる。
+// 見た目は Figma「一本の糸」A案（102:117）。文言はワイヤー v2 のまま。
+//
+// 並べ方は2つ。どちらになるかは、下の CSS の @media だけで決める。
+//   画面を留める：幅 960px 以上・高さ 600px 以上。2つの場面をぴったり重ね、言葉を入れ替える
+//   縦に流す　　：それ以外・「動きを減らす」設定・JavaScript が動かないとき
+// HTML には両方の文章を順番に書いてあるので、読み上げソフトにはいつも両方が伝わる。
+//
+// 糸の動きは scripts/thread-scroll.ts、形の計算は scripts/thread.ts にある。
+// data-thread="…" は、その2つが要素を探すための印。
+import SectionHeading from '../SectionHeading.astro';
+
+// 3つの語と、変わる前・変わった後（文言は Figma のまま）
+const items = [
+  {
+    word: '資料',
+    problem: '作るたびに時間がかかり、伝わりにくい。',
+    result: '誰が作っても、見やすくそろう。',
+    method: '方法：ルール・テンプレート',
+  },
+  {
+    word: '受け渡し',
+    problem: '手戻りが多く、開発がデザインを待っている。',
+    result: '同じ言葉で話せて、待たなくていい。',
+    method: '方法：コンポーネント・ガイドライン・AI制作フロー',
+  },
+  {
+    word: '試作',
+    problem: '形にするまでが遠く、すぐに確かめられない。',
+    result: '思いついたら、すぐ確かめられる。',
+    method: '方法：AI制作フロー',
+  },
+];
+---
+
+{/* film：留めている間のスクロールの長さを持つ箱。stage：その中で画面に留まる箱 */}
+<div class="film" data-thread="film">
+  <div class="stage" data-thread="stage">
+    {/* 糸（飾り）。形は JavaScript が書く */}
+    <svg class="thread-layer" aria-hidden="true">
+      <path data-thread="yarn"></path>
+    </svg>
+
+    <section class="layer before" data-thread="before" aria-labelledby="problems-heading">
+      <div class="container film-cols">
+        <div class="film-head">
+          <SectionHeading label="困りごと" id="problems-heading">
+            こんなことで、<br />困って<br />いませんか。
+          </SectionHeading>
+        </div>
+        {/* <dl> は「用語（dt）と説明（dd）の組」を並べるタグ */}
+        <dl>
+          {items.map((item) => (
+            <div class="film-row">
+              <dt class="film-word">{item.word}</dt>
+              <dd>{item.problem}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="layer after" data-thread="after" aria-labelledby="changes-heading">
+      <div class="container film-cols">
+        <div class="film-head">
+          <SectionHeading label="変わること" id="changes-heading">
+            仕組みが<br />あると、<br />こう変わる。
+          </SectionHeading>
+        </div>
+        <dl>
+          {items.map((item) => (
+            <div class="film-row">
+              <dt class="film-word">{item.word}</dt>
+              <dd>
+                {item.result}
+                <span class="film-method text-small">{item.method}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  import { startThread } from '../../scripts/thread-scroll';
+  startThread();
+</script>
+
+<style>
+  /* ===== 基本：縦に流す並べ方 ===== */
+  .stage {
+    /* 糸を重ねるときの基準 */
+    position: relative;
+  }
+
+  .before {
+    padding-top: var(--space-40);
+  }
+
+  .after {
+    /* 上の余白で、よれた糸がほどける（試作の値） */
+    padding-block: 460px 60px;
+  }
+
+  .film-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-32);
+  }
+
+  .film-row {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-16);
+  }
+
+  .film-word {
+    /* 合意した試作の大きさ（22px）。狭い画面でも小さくしないので、.text-h3 は使わない */
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .film-row dd {
+    line-height: 1.75;
+    /* 文節の切れ目で折り返し、行の長さをそろえる（対応していないブラウザでは、ふつうの折り返し） */
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+
+  .film-method {
+    display: block;
+    margin-top: 6px;
+    color: var(--color-text-subtle);
+  }
+
+  /* ===== 960px 以上：見出しを左、3語を右に置く ===== */
+  @media (min-width: 960px) {
+    .film-cols {
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 140px; /* 糸の通り道 */
+    }
+
+    .film-row {
+      /* 1行の高さ。2つの場面で同じにして、重ねたときに語の位置をそろえる */
+      height: clamp(120px, 16.7vh, 160px);
+      grid-template-columns: 130px minmax(0, 1fr);
+      gap: 0;
+      align-content: start;
+      align-items: baseline;
+      padding-block: 0;
+    }
+
+    .film-row:last-child {
+      height: auto;
+      min-height: 90px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .film-cols {
+      grid-template-columns: 400px minmax(0, 1fr);
+      gap: var(--space-120);
+    }
+
+    .film-row {
+      grid-template-columns: 180px minmax(0, 1fr);
+    }
+  }
+
+  /*
+    ===== 画面を留める並べ方 =====
+    JavaScript のクラスではなく @media で切り替える（読み込んだ直後に配置がずれないようにするため）。
+    scripting: enabled は「JavaScript が使える」の意味。使えない環境で2つの文章が重なるのを防ぐ。
+    ※要確認: 960px と 600px の境目は試作の値
+  */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 600px) {
+    .film {
+      /* 240 − 100 ＝ 140svh ぶん画面を留める。svh は、アドレスバーが出ているときの画面の高さが基準 */
+      height: 240svh;
+    }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      align-items: center;
+      padding: 0;
+    }
+
+    .layer > .container {
+      width: 100%;
+    }
+
+    /* 変わることの言葉は、JavaScript が入れ替えるまで見せない。3語は、困りごとの側だけを見せる */
+    .after .film-head,
+    .after dt,
+    .after dd {
+      opacity: 0;
+    }
+  }
+</style>
