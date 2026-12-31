@@ -3,29 +3,22 @@
 // 左に会社名と所在地、右にリンクを並べる。背景は生成り。
 // リンク先はトップページ以外まだないので、すべて # にしている。
 
-// フッターのリンク（文言は Figma のまま）
-// ※要確認: GitHub のリンク先（どのアカウント・リポジトリか）
-// ※要確認: プライバシーポリシーのページはまだない
-const links = [
-  'サービスと料金',
-  'はじめての方へ',
-  '淡間について',
-  'お問い合わせ',
-  'GitHub',
-  'プライバシーポリシー',
-];
+import { getText, languages, toLocale } from '../../i18n';
+
+const t = getText(Astro.currentLocale).footer;
+const home = languages[toLocale(Astro.currentLocale)].home;
 ---
 
 <footer class="footer">
   <div class="container footer-inner">
     <div class="footer-company">
-      <a class="footer-logo text-h3" href="/">淡間　Awai</a>
-      <p class="footer-info text-small">株式会社淡間（あわい）｜東京都大田区<br />© 2026 Awai Inc.</p>
+      <a class="footer-logo text-h3" href={home}>{t.logo}</a>
+      <p class="footer-info text-small">{t.company}<br />© 2026 Awai Inc.</p>
     </div>
 
-    <nav aria-label="フッターメニュー">
+    <nav aria-label={t.menuLabel}>
       <ul class="footer-links">
-        {links.map((label) => (
+        {t.links.map((label) => (
           <li><a class="text-label" href="#">{label}</a></li>
         ))}
       </ul>

@@ -5,6 +5,7 @@
 //     tag="無料・30分"
 //     title="01 はじめの整理プラン"
 //     outcome="何が課題なのかがわかる"
+//     deliverableLabel="手元に残るもの"
 //     deliverable="相談メモ（課題の整理と打ち手の方向性）"
 //   />
 // ※ トップページには金額を出さない決まり。tag には期間や形だけを入れる
@@ -13,10 +14,11 @@ interface Props {
   tag: string; // 期間や形（例：無料・30分）
   title: string; // プラン名
   outcome: string; // わかること
-  deliverable: string; // 手元に残るもの
+  deliverableLabel: string; // 「手元に残るもの」という見出し（言語で変わる）
+  deliverable: string; // 手元に残るものの中身
 }
 
-const { tag, title, outcome, deliverable } = Astro.props;
+const { tag, title, outcome, deliverableLabel, deliverable } = Astro.props;
 ---
 
 {/*
@@ -30,7 +32,7 @@ const { tag, title, outcome, deliverable } = Astro.props;
   <p class="plan-outcome text-small">{outcome}</p>
   {/* 「手元に残るもの」とその中身は、用語と説明の組なので <dl> */}
   <dl class="plan-deliverable">
-    <dt class="text-label">手元に残るもの</dt>
+    <dt class="text-label">{deliverableLabel}</dt>
     <dd class="text-small">{deliverable}</dd>
   </dl>
 </div>

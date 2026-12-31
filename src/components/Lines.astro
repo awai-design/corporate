@@ -1,0 +1,14 @@
+---
+// 行ごとに分けた文字を、<br /> で区切って並べる（見出しの改行に使う）
+// 使い方：<Lines text={['1行目', '2行目']} />
+// 英語は単語の間に空きが要るので、<br /> の前に半角の空白を入れる。
+// 画面では改行に隠れるが、読み上げソフトやコピーで単語がくっつくのを防ぐ。
+interface Props {
+  text: string[];
+}
+
+const { text } = Astro.props;
+const space = Astro.currentLocale === 'en' ? ' ' : '';
+---
+
+{text.map((line, i) => (i === 0 ? line : <Fragment>{space}<br />{line}</Fragment>))}

@@ -185,6 +185,25 @@
 }
 
 /*
+  英語のページ（/en/）の文字のスタイル。
+  日本語に合わせた広い字間と行の高さのままだと、英語では間延びして読みにくいので詰める。
+  推定: Figma に英語版がないので仮の値。※要確認
+*/
+:root:lang(en) {
+  --text-h1-line-height: 1.25;
+  --text-h1-letter-spacing: 0;
+  --text-h2-line-height: 1.3;
+  --text-h2-letter-spacing: 0;
+  --text-h3-line-height: 1.4;
+  --text-h3-letter-spacing: 0;
+  --text-body-line-height: 1.7;
+  --text-body-letter-spacing: 0;
+  --text-small-line-height: 1.6;
+  --text-small-letter-spacing: 0.01em;
+  --text-label-letter-spacing: 0.02em;
+}
+
+/*
   ===== 余白 =====
   4px と 8px を土台にした段階。名前の数字は値そのもの（--space-24 は 24px）。
   名前を見れば値が分かるので、Figma の値と照らし合わせやすい。

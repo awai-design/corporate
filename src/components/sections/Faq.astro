@@ -6,41 +6,24 @@ import ArrowLink from '../ArrowLink.astro';
 import StickyColumns from '../StickyColumns.astro';
 import FaqItem from '../FaqItem.astro';
 
-// 質問と回答（2026-12-27 に決めた文言。2問目と3問目は Figma と違う質問に入れ替えた）
-const faqs = [
-  {
-    question: 'デザイナーがいない会社でも頼めますか？',
-    answer:
-      'はい、お任せください。淡間は、デザイナーがいない、または少ないチームからのご相談を中心にお受けしています。ルールやテンプレートなど、社内の方が使い続けられる形に整えてお渡しします。',
-  },
-  {
-    question: '何を頼めばいいか決まっていなくても、相談できますか？',
-    answer:
-      'はい、大丈夫です。「資料が見づらい」「何から手をつければいいかわからない」という段階からお話をうかがいます。無料・30分の「はじめの整理プラン」で課題を一緒に整理し、後日、打ち手の方向性をまとめた相談メモをお送りします。',
-  },
-  {
-    question: '費用はどのくらいかかりますか？',
-    // トップページに金額は出さない。
-    // 「サービスと料金」のページができたら、回答の最後に次の一文を足す：
-    //   プランごとの目安は「サービスと料金」のページに載せています。
-    answer:
-      'ご依頼の内容と範囲によって変わります。ご予算に合わせて範囲を調整できますので、金額がまだ決まっていなくてもご相談ください。',
-  },
-];
+import Lines from '../Lines.astro';
+import { getText } from '../../i18n';
+
+const t = getText(Astro.currentLocale).faq;
 ---
 
 <section class="faq" aria-labelledby="faq-heading">
   <div class="container">
     <StickyColumns>
       <div class="faq-heading" slot="heading">
-        <SectionHeading label="FAQ" id="faq-heading">
-          よくある<br />質問
+        <SectionHeading label={t.label} id="faq-heading">
+          <Lines text={t.heading} />
         </SectionHeading>
-        <ArrowLink href="#">はじめての方へ</ArrowLink>
+        <ArrowLink href="#">{t.link}</ArrowLink>
       </div>
 
       <div>
-        {faqs.map(({ question, answer }) => (
+        {t.items.map(({ question, answer }) => (
           <FaqItem question={question}>
             <p>{answer}</p>
           </FaqItem>

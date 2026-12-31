@@ -3,20 +3,21 @@
 // 檳榔子染の地（暗転）に、大きな一文・ボタン・メールの案内を中央にそろえて置く。
 // 見た目は 見出し/H1 だが、H1 はファーストビューだけと決めているので、タグは H2 にする。
 import Button from '../Button.astro';
+import Lines from '../Lines.astro';
+import { getText } from '../../i18n';
+
+const t = getText(Astro.currentLocale).finalCta;
 ---
 
 <section class="final-cta theme-dark" aria-labelledby="final-cta-heading">
   <div class="container final-cta-inner">
-    {/* ※仮: 仮の文言（Figma の「（※仮）」は画面に出さない） */}
-    <h2 class="text-h1" id="final-cta-heading">まずは30分、<br />話してみませんか。</h2>
-    {/*
-      .theme-dark の中なので、ボタンは生成りの地に檳榔子染の文字に反転する（tokens.css）
-      推定: ボタンの文言は Figma の幅（291px）からファーストビューと同じと判断。※要確認
-    */}
-    <Button href="#">はじめの整理プラン（無料・30分）</Button>
+    <h2 class="text-h1" id="final-cta-heading"><Lines text={t.heading} /></h2>
+    {/* .theme-dark の中なので、ボタンは生成りの地に檳榔子染の文字に反転する（tokens.css） */}
+    <Button href="#">{t.cta}</Button>
     <p class="text-small">
-      メールでのご相談：<a href="mailto:k.oda@awainc.jp">k.oda@awainc.jp</a>
+      {t.mail}<a href="mailto:k.oda@awainc.jp">k.oda@awainc.jp</a>
     </p>
+    {t.note && <p class="text-small">{t.note}</p>}
   </div>
 </section>
 

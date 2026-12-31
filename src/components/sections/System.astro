@@ -9,14 +9,13 @@ import SystemCircle from '../../assets/illustrations/system-circle.svg';
 // 点線は Figma のベクターの曲線をそのまま使い、stroke-dasharray で点線にしている
 import SystemLines from '../../assets/illustrations/system-lines.svg';
 
-// 4つの項目。position は図の中の置き場所（CSS のクラス名に使う）
-// 並び順は、読み上げの順番（左上 → 右上 → 左下 → 右下）
-const nodes = [
-  { title: 'ルール', description: '迷わず決められる約束ごと', position: 'top-left' },
-  { title: 'Figmaテンプレート', description: '誰でも同じ型から作れる', position: 'top-right' },
-  { title: '社内ガイドライン', description: '考え方まで共有できる', position: 'bottom-left' },
-  { title: 'AI制作フロー', description: '速く試して、速く直せる', position: 'bottom-right' },
-];
+import Lines from '../Lines.astro';
+import { getText } from '../../i18n';
+
+const t = getText(Astro.currentLocale).system;
+
+// 4つの項目の、図の中の置き場所（CSS のクラス名に使う）。文章（i18n/）と同じ順番
+const positions = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
 ---
 
 <section class="system" data-thread="system" aria-labelledby="system-heading">
@@ -31,8 +30,8 @@ const nodes = [
     <path data-thread="ring" class="thread-draw" pathLength="1"></path>
   </svg>
   <div class="container system-inner">
-    <SectionHeading label="仕組みづくり" id="system-heading" align="center">
-      その方法が、デザインの仕組みづくり。
+    <SectionHeading label={t.label} id="system-heading" align="center">
+      <Lines text={t.heading} />
     </SectionHeading>
 
     {/*
@@ -48,13 +47,13 @@ const nodes = [
       <div class="system-center" data-thread="hub">
         {/* 仮の丸。糸が丸を描けるときは隠す（JavaScript が動かないときだけ見える） */}
         <SystemCircle class="system-circle" aria-hidden="true" />
-        <p class="system-center-text text-h3">チームの<br />デザインの仕組み</p>
+        <p class="system-center-text text-h3"><Lines text={t.center} /></p>
       </div>
 
       {/* 4つの項目。「題」と「説明」の組なので <dl> にする */}
       <dl class="system-nodes">
-        {nodes.map((node) => (
-          <div class:list={['system-node', `is-${node.position}`]}>
+        {t.nodes.map((node, i) => (
+          <div class:list={['system-node', `is-${positions[i]}`]}>
             <dt class="text-h3">{node.title}</dt>
             <dd class="system-node-description text-small">{node.description}</dd>
           </div>
@@ -62,7 +61,7 @@ const nodes = [
       </dl>
     </div>
 
-    <p class="system-note text-small">UI・Web・ブランディングの制作もお受けしています。</p>
+    <p class="system-note text-small">{t.note}</p>
   </div>
 </section>
 

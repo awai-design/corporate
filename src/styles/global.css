@@ -38,6 +38,11 @@ body {
   font-weight: var(--text-h2-weight);
 }
 
+/* 英語の見出しは、折り返したときに行の長さをそろえる（最後の行に1語だけ残るのを防ぐ） */
+.text-h2:lang(en) {
+  text-wrap: balance;
+}
+
 /* 見出し/H3 */
 .text-h3 {
   font-family: var(--font-heading);

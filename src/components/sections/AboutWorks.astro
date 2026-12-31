@@ -6,36 +6,11 @@
 // H2 が2つあり、意味のうえでは別のまとまりなので、<section> を2つに分ける。
 import SectionHeading from '../SectionHeading.astro';
 
-// 作品（文言は Figma のまま）
-// ※要確認: awai-os と design-research は公開範囲が未確定。リンク先は入れない
-// ※要確認: ほかの2つも行き先のページがまだないので、いまはリンクなし
-// ※要確認: サムネイルはまだない。枠だけ置く
-const works = [
-  {
-    meta: '自主制作｜awai-os',
-    title: 'ひとりの会社を回す、AIと業務の仕組み',
-    // ※要確認：公開範囲
-    description: 'スキルとお手本を積み上げた、業務の型。',
-  },
-  {
-    meta: '自主制作｜design-research',
-    title: 'デザインの知見を、毎週自動で集める仕組み',
-    // ※要確認：公開範囲
-    description: '5つの領域を週次で調べ、概念図にまとめる。',
-  },
-  {
-    meta: '自主制作｜棚卸しレポートの見本',
-    title: 'サービスで手元に残るもの',
-    // ※要確認
-    description: '淡間自身を題材にした見本。',
-  },
-  {
-    meta: '自主制作｜このサイトの仕組み',
-    title: 'このサイトの色・文字・部品のルール',
-    // ※案
-    description: 'サイト自体を作品として見せる案。',
-  },
-];
+import Lines from '../Lines.astro';
+import { getText } from '../../i18n';
+
+// ※要確認: 作品のサムネイルはまだない。枠だけ置く
+const { about, works } = getText(Astro.currentLocale);
 ---
 
 {/* .theme-dark：檳榔子染の地に生成り色の文字（tokens.css） */}
@@ -50,25 +25,23 @@ const works = [
       */}
 
       {/* 縦書きの H2。ファーストビューの H1 と同じ考え方で書く */}
-      <h2 class="about-heading" id="about-heading">話す人と、<br />つくる人が同じ。</h2>
+      <h2 class="about-heading" id="about-heading"><Lines text={about.heading} /></h2>
 
       <div class="about-copy">
-        <p class="text-label">淡間について</p>
-        {/* ※仮: 仮の文言 */}
-        <p>相談を聞いた本人が、そのまま設計して形にします。伝言ゲームがないので、小さなチームの速さに合わせて動けます。</p>
-        {/* ※仮: 仮の文言 */}
-        <p class="text-small">淡間（あわい）は、ふわっとした事柄の間に入り、形にする、という思いをこめた名前です。</p>
-        <p class="text-label">代表　小田 滉太（Kota Oda）</p>
+        <p class="text-label">{about.label}</p>
+        <p>{about.body}</p>
+        <p class="text-small">{about.name}</p>
+        <p class="text-label">{about.person}</p>
       </div>
     </section>
 
     {/* ===== つくったもの ===== */}
     <section class="works" aria-labelledby="works-heading">
       <div class="works-head">
-        <SectionHeading label="つくったもの" id="works-heading">
-          自分でつくった仕組みと知見
+        <SectionHeading label={works.label} id="works-heading">
+          <Lines text={works.heading} />
         </SectionHeading>
-        <p class="works-note text-small">クライアントの実績は、公開の許可をいただいたものから順に掲載します。</p>
+        <p class="works-note text-small">{works.note}</p>
       </div>
 
       {/*
@@ -78,8 +51,8 @@ const works = [
         role="region" と aria-label で、読み上げソフトに何の箱かを伝える。
         ※要確認: 横にスクロールできることを示す目印は、Figma にないので入れていない
       */}
-      <ul class="works-list" tabindex="0" role="region" aria-label="つくったもの（横にスクロールできます）">
-        {works.map((work) => (
+      <ul class="works-list" tabindex="0" role="region" aria-label={works.listLabel}>
+        {works.items.map((work) => (
           <li class="works-card">
             <div class="works-thumbnail" aria-hidden="true"></div>
             <p class="text-label">{work.meta}</p>
@@ -140,6 +113,15 @@ const works = [
     */
     margin-left: -8px;
     margin-right: -8px;
+  }
+
+  /* 英語は横書きにする（ファーストビューと同じ理由）。大きさは、ほかの H2 と同じ */
+  .about-heading:lang(en) {
+    writing-mode: horizontal-tb;
+    font-size: var(--text-h2-size);
+    line-height: var(--text-h2-line-height);
+    letter-spacing: 0;
+    margin-inline: 0;
   }
 
   .about-copy {
@@ -214,6 +196,11 @@ const works = [
 
     .about-heading {
       font-size: 28px;
+    }
+
+    /* 英語は横書きの見出しに幅が要るので、見出しの下に文章を置く */
+    .about:lang(en) {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     /* 見出しと注記を縦に並べる */

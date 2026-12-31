@@ -1,0 +1,34 @@
+---
+// トップページの中身。日本語（/）と英語（/en/）の両方のページから使う。
+// 文章は i18n/ にあり、どちらの言語かは各部品が URL から判断する。
+// 共通の枠（<head> やフォントの読み込み）は BaseLayout に任せ、
+// ここではセクションの部品を上から順に並べるだけにする。
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../sections/Header.astro';
+import FirstView from '../sections/FirstView.astro';
+import ProblemsToChanges from '../sections/ProblemsToChanges.astro';
+import System from '../sections/System.astro';
+import Plans from '../sections/Plans.astro';
+import AboutWorks from '../sections/AboutWorks.astro';
+import Faq from '../sections/Faq.astro';
+import FinalCta from '../sections/FinalCta.astro';
+import Footer from '../sections/Footer.astro';
+import { getText } from '../../i18n';
+
+const t = getText(Astro.currentLocale);
+---
+
+<BaseLayout title={t.meta.title}>
+  <Header />
+  {/* <main> はページの主な内容。1ページに1つだけ置く */}
+  <main>
+    <FirstView />
+    <ProblemsToChanges />
+    <System />
+    <Plans />
+    <AboutWorks />
+    <Faq />
+    <FinalCta />
+  </main>
+  <Footer />
+</BaseLayout>

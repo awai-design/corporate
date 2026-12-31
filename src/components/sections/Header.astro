@@ -4,13 +4,11 @@
 // ※要確認: スクロールしても画面の上に固定するかは未定。いまは固定しない
 import Button from '../Button.astro';
 
-// ナビの項目。ほかのページは今回は作らないので、リンク先は # のまま
-const navItems = [
-  { label: 'サービスと料金', href: '#' },
-  { label: 'はじめての方へ', href: '#' },
-  { label: '淡間について', href: '#' },
-  { label: 'お問い合わせ', href: '#' },
-];
+import LanguageSwitch from '../LanguageSwitch.astro';
+import { getText, languages, toLocale } from '../../i18n';
+
+const t = getText(Astro.currentLocale).header;
+const home = languages[toLocale(Astro.currentLocale)].home;
 ---
 
 {/* <header> はページの頭の部分を表すタグ。<main> の外に置く */}
@@ -21,28 +19,30 @@ const navItems = [
       見た目は 見出し/H3 だが見出しではないので、h タグにはせずクラスだけ当てる。
       ※仮: ロゴの画像ができたら差し替える可能性あり
     */}
-    <a class="logo text-h3" href="/">淡間　Awai</a>
+    <a class="logo text-h3" href={home}>{t.logo}</a>
 
-    {/* aria-label で、読み上げソフトに「メインメニュー」と伝える */}
-    <nav class="nav" aria-label="メインメニュー">
+    {/* aria-label で、読み上げソフトに「メインメニュー」と伝える。ほかのページは今回は作らないので、リンク先は # のまま */}
+    <nav class="nav" aria-label={t.menuLabel}>
       {/* 項目が並ぶものは、<ul>（順番のないリスト）で書くのが基本 */}
       <ul class="nav-list">
-        {navItems.map((item) => (
+        {t.nav.map((label) => (
           <li>
-            <a class="nav-link text-label" href={item.href}>{item.label}</a>
+            <a class="nav-link text-label" href="#">{label}</a>
           </li>
         ))}
       </ul>
-      <Button href="#">無料で相談する</Button>
+      <Button href="#">{t.cta}</Button>
     </nav>
+
+    <LanguageSwitch />
   </div>
 </header>
 
 <style>
   .header-inner {
-    /* ロゴを左端、ナビを右端に置く（Figma: SPACE_BETWEEN） */
+    /* ロゴを左端、ナビと言語の切り替えを右端に置く */
     display: flex;
-    justify-content: space-between;
+    gap: var(--space-24);
     align-items: center;
     /* 上下の余白（tokens.css の --section-space など） */
     padding-block: var(--space-24);
@@ -54,6 +54,8 @@ const navItems = [
   }
 
   .nav {
+    /* 左の余白を自動にして、右端に寄せる */
+    margin-left: auto;
     /* リストとボタンを横に並べる。間は 32px（Figma の値） */
     display: flex;
     align-items: center;
@@ -83,15 +85,18 @@ const navItems = [
     1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
   */
   @media (max-width: 1279px) {
-    /* ロゴとボタンを1行目、メニューを2行目に回す */
+    /* ロゴと言語の切り替えを1行目、メニューを2行目に回す */
     .header-inner {
       flex-wrap: wrap;
+      justify-content: space-between;
       row-gap: var(--space-16);
     }
 
     .nav {
       /* メニューとボタンを、ロゴの下に横幅いっぱいで縦に並べる */
       width: 100%;
+      order: 1; /* 言語の切り替えより後ろ（2行目）に置く */
+      margin-left: 0;
       flex-direction: column;
       align-items: flex-start;
       gap: var(--space-16);

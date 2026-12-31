@@ -11,6 +11,7 @@ import { Font } from 'astro:assets';
 import '../styles/reset.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import { languages, toLocale, type Locale } from '../i18n';
 
 // props（ページから受け取る値）の型。title はタブに出るページ名
 interface Props {
@@ -19,10 +20,13 @@ interface Props {
 
 // 受け取らなかったときは会社名だけにする
 const { title = '株式会社淡間' } = Astro.props;
+
+// いまのページの言語（/ は ja、/en/ は en）
+const locale = toLocale(Astro.currentLocale);
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     {/* スマホでも画面幅に合わせて表示するための指定 */}
@@ -30,6 +34,14 @@ const { title = '株式会社淡間' } = Astro.props;
     {/* public/ に置いたファイルは、/ から始まる URL でそのまま使える */}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+
+    {/*
+      同じ内容の別の言語のページを、検索エンジンに伝える。
+      ※要確認: いまはトップページだけなので、行き先はどのページでもトップにしている。ページが増えたら見直す
+    */}
+    {(Object.keys(languages) as Locale[]).map((key) => (
+      <link rel="alternate" hreflang={key} href={new URL(languages[key].home, Astro.site)} />
+    ))}
 
     {/*
       フォントの読み込み（@font-face の CSS が、ここに出力される）

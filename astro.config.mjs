@@ -8,6 +8,13 @@ export default defineConfig({
   // ※要確認: www の扱い。推奨は「www なしを正とし、www 付きは www なしへ転送する」
   site: 'https://awainc.jp',
 
+  // 言語の設定。日本語は /、英語は /en/ に置く。
+  // これを書くと、部品の中の Astro.currentLocale で、いまのページの言語がわかる
+  i18n: {
+    locales: ['ja', 'en'],
+    defaultLocale: 'ja',
+  },
+
   // フォントの設定（Astro のフォント機能）
   // ビルドのときに Google Fonts からフォントのファイルを取り寄せ、
   // 自分のサイトから配信する。表示のたびに Google へアクセスしなくて済む。

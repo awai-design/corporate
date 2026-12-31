@@ -9,39 +9,17 @@ import ArrowLink from '../ArrowLink.astro';
 // ※要確認: Figma では「手描き風に差し替え予定」。いまは Figma のベクターの形のまま
 import StairLine from '../../assets/illustrations/stair-line.svg';
 
-// 3つのプラン（文言は Figma のまま。金額は出さない）
-// step は階段の段（CSS のクラス名で置き場所を決める）
-const plans = [
-  {
-    step: 1,
-    tag: '無料・30分',
-    title: '01 はじめの整理プラン',
-    outcome: '何が課題なのかがわかる',
-    deliverable: '相談メモ（課題の整理と打ち手の方向性）',
-  },
-  {
-    step: 2,
-    tag: '2週間',
-    title: '02 デザインの棚卸しプラン',
-    outcome: 'どの順番で、どう解決するかがわかる',
-    deliverable: '棚卸しレポートと概算見積',
-  },
-  {
-    step: 3,
-    tag: '月額・1ヶ月〜',
-    title: '03 仕組みづくり伴走プラン',
-    outcome: 'ルールやテンプレートをつくり、使えるまで伴走',
-    deliverable: 'ルール、テンプレート、ガイドライン、AI制作フローなど',
-  },
-];
+import Lines from '../Lines.astro';
+import { getText } from '../../i18n';
+
+const t = getText(Astro.currentLocale).plans;
 ---
 
 {/* .theme-surface：地を亜麻色にし、補足の文字を檳榔子染に切り替える（tokens.css） */}
 <section class="plans theme-surface" aria-labelledby="plans-heading">
   <div class="container plans-inner">
-    {/* ※仮: 見出しは仮の文言（Figma では「（※仮）」つき） */}
-    <SectionHeading label="関わり方と進め方" id="plans-heading">
-      小さくはじめて、<br />必要なぶんだけ。
+    <SectionHeading label={t.label} id="plans-heading">
+      <Lines text={t.heading} />
     </SectionHeading>
 
     {/*
@@ -53,18 +31,20 @@ const plans = [
 
       {/* 01〜04 は順番に意味があるので、順番のあるリスト（<ol>）にする */}
       <ol class="plans-steps">
-        {plans.map((plan) => (
-          <li class:list={['plans-step', `is-step-${plan.step}`]}>
+        {/* 何番目かを、階段の段（CSS のクラス名）に使う */}
+        {t.items.map((plan, i) => (
+          <li class:list={['plans-step', `is-step-${i + 1}`]}>
             <PlanCard
               tag={plan.tag}
               title={plan.title}
               outcome={plan.outcome}
+              deliverableLabel={t.deliverableLabel}
               deliverable={plan.deliverable}
             />
           </li>
         ))}
         <li class="plans-step is-step-4 text-small">
-          04 見直す<br />使ってみて、合わないところを一緒に直す
+          <Lines text={t.review} />
           {/* 「↻」は飾りなので読み上げない */}
           <span aria-hidden="true">↻</span>
         </li>
@@ -73,13 +53,13 @@ const plans = [
 
     {/* 単発のご依頼。ラベルと中身の組なので <dl> */}
     <dl class="plans-single">
-      <dt class="text-label">単発のご依頼</dt>
-      <dd>簡易サイト制作／UI・Web・ブランディングのプロジェクト</dd>
+      <dt class="text-label">{t.singleLabel}</dt>
+      <dd>{t.single}</dd>
     </dl>
 
     <div class="plans-links">
-      <ArrowLink href="#">棚卸しレポートの見本を見る</ArrowLink>
-      <ArrowLink href="#">サービスと料金を見る</ArrowLink>
+      <ArrowLink href="#">{t.links[0]}</ArrowLink>
+      <ArrowLink href="#">{t.links[1]}</ArrowLink>
     </div>
   </div>
 </section>

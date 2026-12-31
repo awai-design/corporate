@@ -5,6 +5,10 @@ import Button from '../Button.astro';
 import ArrowLink from '../ArrowLink.astro';
 // 手描きの絵。糸をほどく動きも、この部品の中にある
 import UntangleIllust from '../UntangleIllust.astro';
+import Lines from '../Lines.astro';
+import { getText } from '../../i18n';
+
+const t = getText(Astro.currentLocale).firstView;
 ---
 
 <section class="first-view" data-thread="fv" aria-labelledby="first-view-heading">
@@ -19,14 +23,11 @@ import UntangleIllust from '../UntangleIllust.astro';
         <UntangleIllust />
       </div>
 
-      {/* ※仮: サブコピーは仮の文言（Figma では「（※仮）」つき） */}
-      <p class="fv-lead">
-        資料づくり、開発との受け渡し、プロトタイプ。ふわっとした困りごとの間に入って、チームが迷わず進める形にします。
-      </p>
+      <p class="fv-lead">{t.lead}</p>
 
       <div class="fv-cta">
-        <Button href="#">はじめの整理プラン（無料・30分）</Button>
-        <ArrowLink href="#">サービスを見る</ArrowLink>
+        <Button href="#">{t.cta}</Button>
+        <ArrowLink href="#">{t.link}</ArrowLink>
       </div>
     </div>
 
@@ -36,7 +37,7 @@ import UntangleIllust from '../UntangleIllust.astro';
       行の区切りだけ <br /> で入れる。読み上げソフトには1つの文として伝わる。
     */}
     <h1 class="fv-heading" id="first-view-heading">
-      デザインで、<br />チームの仕事を<br />もっと軽く。
+      <Lines text={t.heading} />
     </h1>
   </div>
 </section>
@@ -155,6 +156,28 @@ import UntangleIllust from '../UntangleIllust.astro';
   @media (max-width: 959px) {
     .first-view {
       padding-bottom: var(--space-96);
+    }
+  }
+
+  /*
+    英語は横書きにする（縦書きだと文字が横倒しになって読みにくいため）。
+    :lang(en) は、<html lang="en"> のページにだけ効く書き方。
+    ※要確認: Figma に英語版がないので仮の案
+  */
+  .fv-heading:lang(en) {
+    writing-mode: horizontal-tb;
+    align-self: center;
+    font-size: 52px;
+    line-height: 1.25;
+    letter-spacing: 0;
+    margin-right: 0;
+  }
+
+  @media (max-width: 1279px) {
+    .fv-heading:lang(en) {
+      align-self: flex-start;
+      /* スマホでは画面の幅に合わせて縮め、決めた改行の位置で3行におさめる */
+      font-size: min(40px, 9vw);
     }
   }
 
