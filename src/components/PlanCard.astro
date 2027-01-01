@@ -60,6 +60,11 @@ const { tag, title, outcome, deliverableLabel, deliverable } = Astro.props;
     background-color: var(--color-accent);
   }
 
+  /* プラン名がカードの幅に入りきらないとき、最後の1文字だけが次の行に落ちないよう、文節で折り返す */
+  .plan-card h3 {
+    word-break: auto-phrase;
+  }
+
   .plan-outcome {
     color: var(--color-text-subtle);
   }

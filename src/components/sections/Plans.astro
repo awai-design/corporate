@@ -71,10 +71,10 @@ const t = getText(Astro.currentLocale).plans;
   }
 
   .plans-inner {
-    /* 見出し・階段・単発のご依頼・リンクを縦に並べ、間を 56px あける */
+    /* 見出し・階段・単発のご依頼・リンクを縦に並べ、間を 40px あける */
     display: flex;
     flex-direction: column;
-    gap: var(--space-56);
+    gap: var(--space-40);
   }
 
   .plans-stairs {
@@ -96,21 +96,25 @@ const t = getText(Astro.currentLocale).plans;
     position: absolute;
   }
 
-  /* 段ごとの置き場所（Figma の値）。右に行くほど上がる */
+  /*
+    段ごとの置き場所。右に行くほど上がる。
+    段の線の上にカードの下端をそろえるので、top ではなく bottom で決める
+    （文字の量や言語でカードの高さが変わっても、上に伸びて線や 04 に重ならない）
+  */
   .plans-step.is-step-1 {
-    top: 330px;
+    bottom: 28px;
     left: 0;
     width: 370px;
   }
 
   .plans-step.is-step-2 {
-    top: 180px;
+    bottom: 178px;
     left: 415px;
     width: 370px;
   }
 
   .plans-step.is-step-3 {
-    top: 30px;
+    bottom: 307px;
     left: 830px;
     width: 370px;
   }

@@ -104,11 +104,11 @@ const { items } = t;
   }
 
   .film-word {
-    /* 合意した試作の大きさ（22px）。狭い画面でも小さくしないので、.text-h3 は使わない */
+    /* ページの中で見せたい言葉なので、小見出し（.text-h3）より大きくする */
     font-family: var(--font-heading);
-    font-size: 22px;
+    font-size: 25px;
     font-weight: 500;
-    line-height: 1.6;
+    line-height: 1.5;
     white-space: nowrap;
   }
 
@@ -163,6 +163,19 @@ const { items } = t;
 
     .film-row {
       grid-template-columns: 180px minmax(0, 1fr);
+    }
+
+    .film-row:lang(en) {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+
+    .film-word {
+      font-size: 30px;
+    }
+
+    /* 語を大きくしたので、説明も本文（18px）より少し大きくする */
+    .film-row dd {
+      font-size: 20px;
     }
   }
 

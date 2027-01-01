@@ -36,6 +36,8 @@ body {
   line-height: var(--text-h2-line-height);
   letter-spacing: var(--text-h2-letter-spacing);
   font-weight: var(--text-h2-weight);
+  /* スマホで折り返すとき、言葉の途中ではなく文節の切れ目で折り返す */
+  word-break: auto-phrase;
 }
 
 /* 英語の見出しは、折り返したときに行の長さをそろえる（最後の行に1語だけ残るのを防ぐ） */

@@ -75,7 +75,7 @@ const { about, works } = getText(Astro.currentLocale);
     /* 淡間について と つくったもの の間は 96px */
     display: flex;
     flex-direction: column;
-    gap: var(--space-96);
+    gap: 72px; /* 段階の外。Figma は 96px */
   }
 
   /* ===== 淡間について ===== */
@@ -99,7 +99,7 @@ const { about, works } = getText(Astro.currentLocale);
     justify-self: start;
     font-family: var(--font-heading);
     /* 文字のスタイルにない大きさ。Figma の値 40px */
-    font-size: 40px;
+    font-size: 48px; /* Figma は 40px。文字全体と一緒に一段上げた */
     font-weight: var(--text-h2-weight);
     /* 縦書きの行の高さ＝行の左右の間隔。1行の幅 40px ＋ 行の間 16px ＝ 56px → 56 ÷ 40 ＝ 1.4 */
     line-height: 1.4;
@@ -126,7 +126,7 @@ const { about, works } = getText(Astro.currentLocale);
 
   .about-copy {
     /* 中身を縦に並べる。間は 24px。1行が長くなりすぎないよう、幅は 640px まで */
-    max-width: 640px;
+    max-width: 700px;
     display: flex;
     flex-direction: column;
     gap: var(--space-24);
@@ -195,7 +195,7 @@ const { about, works } = getText(Astro.currentLocale);
     }
 
     .about-heading {
-      font-size: 28px;
+      font-size: 30px;
     }
 
     /* 英語は横書きの見出しに幅が要るので、見出しの下に文章を置く */

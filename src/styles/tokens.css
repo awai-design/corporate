@@ -57,47 +57,49 @@
   --font-body: var(--font-sans);      /* 本文：Noto Sans JP */
 
   /* ===================================================
-     文字のスタイル（Figma のテキストスタイルと1対1）
+     文字のスタイル（名前は Figma のテキストスタイルと1対1）
+     大きさは Figma より一段上げている。文字が小さく、そのぶん余白が広く見えたため
+     （2027-01-02 に決めた。Figma はまだ古い値なので、あとで合わせる）
      サイズ / 行の高さ / 字間 / 太さ の順。
      ・行の高さは単位なしの倍率（文字サイズ × 倍率）。Figma の % ÷ 100
      ・字間は em（文字サイズに対する割合）。Figma の % ÷ 100
-       例：Figma の 2% → 0.02em（56px の文字なら約 1.1px）
+       例：Figma の 2% → 0.02em（64px の文字なら約 1.3px）
      =================================================== */
 
   /* 見出し/H1 */
-  --text-h1-size: 56px;
+  --text-h1-size: 64px;
   --text-h1-line-height: 1.5;
   --text-h1-letter-spacing: 0.02em;
   --text-h1-weight: 500;
 
   /* 見出し/H2 */
-  --text-h2-size: 36px;
-  --text-h2-line-height: 1.5;
+  --text-h2-size: 44px;
+  --text-h2-line-height: 1.4;
   --text-h2-letter-spacing: 0.02em;
   --text-h2-weight: 500;
 
   /* 見出し/H3 */
-  --text-h3-size: 22px;
+  --text-h3-size: 24px;
   --text-h3-line-height: 1.6;
   --text-h3-letter-spacing: 0.02em;
   --text-h3-weight: 500;
 
   /* 本文/Body */
-  --text-body-size: 16px;
-  --text-body-line-height: 1.9;
+  --text-body-size: 18px;
+  --text-body-line-height: 1.8;
   --text-body-letter-spacing: 0.04em;
   --text-body-weight: 400;
 
   /* 本文/Small */
-  --text-small-size: 13px;
-  --text-small-line-height: 1.8;
+  --text-small-size: 15px;
+  --text-small-line-height: 1.7;
   --text-small-letter-spacing: 0.04em;
   --text-small-weight: 400;
 
   /* 本文/Label */
-  --text-label-size: 13px;
+  --text-label-size: 15px;
   --text-label-line-height: 1.6;
-  --text-label-letter-spacing: 0.08em;
+  --text-label-letter-spacing: 0.06em;
   --text-label-weight: 500;
 }
 
@@ -173,14 +175,17 @@
 }
 
 /*
-  狭い画面（1280px 未満）では見出しを小さくする。
+  狭い画面（1280px 未満）では文字を小さくする。
+  H1 を 36px より大きくすると、スマホで最後の CTA の見出しが1文字だけ折り返すので、上げない。
   推定: Figma にスマホ版がないので仮の値。※要確認
 */
 @media (max-width: 1279px) {
   :root {
     --text-h1-size: 36px;
-    --text-h2-size: 28px;
-    --text-h3-size: 19px;
+    --text-h2-size: 31px;
+    --text-h3-size: 21px;
+    --text-body-size: 17px;
+    --text-label-size: 14px;
   }
 }
 
@@ -201,6 +206,13 @@
   --text-small-line-height: 1.6;
   --text-small-letter-spacing: 0.01em;
   --text-label-letter-spacing: 0.02em;
+}
+
+/* 英語は1行が長いので、スマホで見出しの最後の1語だけが落ちないよう、少し小さくする */
+@media (max-width: 1279px) {
+  :root:lang(en) {
+    --text-h2-size: 29px;
+  }
 }
 
 /*
@@ -225,15 +237,15 @@
   --space-120: 120px;
 
   /* セクションの上下の余白。画面の幅で値が変わる */
-  --section-space: var(--space-120);
-  --section-space-lg: 140px; /* 段階の外（Figma の値）。最後の CTA など */
+  --section-space: 88px; /* 段階の外。Figma は 120px。広く見えたので詰めた */
+  --section-space-lg: 104px; /* 段階の外。Figma は 140px。最後の CTA など */
 }
 
 /* 狭い画面（1280px 未満）では、セクションの上下の余白を縮める。推定: ※要確認 */
 @media (max-width: 1279px) {
   :root {
-    --section-space: 72px; /* 段階の外。推定 */
-    --section-space-lg: var(--space-80);
+    --section-space: var(--space-56);
+    --section-space-lg: var(--space-64);
   }
 }
 
