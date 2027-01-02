@@ -33,7 +33,8 @@ export function createPen(seed: number) {
   const path = (d: string, { fill, width = 2.2, dash }: Style = {}) => {
     shapes.push(
       `<path d="${d}" fill="${fill ? COLORS[fill] : 'none'}"` +
-        (width ? ` stroke-width="${width}"` : ' stroke="none"') +
+        /* --t は、紙を小さく置くときに線が細くなりすぎないための倍率（paper-scroll.ts が入れる。ふだんは 1） */
+        (width ? ` style="stroke-width:calc(${width}px*var(--t,1))"` : ' stroke="none"') +
         (dash ? ` stroke-dasharray="${dash}"` : '') +
         '/>',
     );
@@ -164,8 +165,8 @@ export function createPen(seed: number) {
     },
 
     /* 文章の代わりの線を、上から順に並べる。ratios は、幅 w に対する1本ずつの長さ */
-    lines(x: number, y: number, w: number, ratios: number[], gap: number) {
-      ratios.forEach((ratio, i) => line(x, y + i * gap, x + w * ratio, y + i * gap + random() * 0.8, { width: 1.8 }));
+    lines(x: number, y: number, w: number, ratios: number[], gap: number, width = 1.8) {
+      ratios.forEach((ratio, i) => line(x, y + i * gap, x + w * ratio, y + i * gap + random() * 0.8, { width }));
     },
 
     /* 描いた順に重ねた SVG の中身 */

@@ -29,9 +29,9 @@
   --color-bg: var(--color-kinari);                /* ページの背景 */
   --color-surface: var(--color-amairo);           /* 色面（関わり方と進め方の背景など） */
   --color-accent: var(--color-asahanada);         /* 差し色（張った糸、絵の丸など）。この上に白い文字は載せない */
-  --color-skin: var(--color-hadairo);             /* ファーストビューの絵の手と、場面2〜4の紙に使う肌色 */
-  --color-highlight: var(--color-hanabairo);      /* ファーストビューの絵の三角と、場面2〜4の紙に使う黄色 */
-  --color-paper: var(--color-white);              /* 場面2〜4の紙の地 */
+  --color-skin: var(--color-hadairo);             /* ファーストビューの絵の手と、場面2〜5の紙に使う肌色 */
+  --color-highlight: var(--color-hanabairo);      /* ファーストビューの絵の三角と、場面2〜5の紙に使う黄色 */
+  --color-paper: var(--color-white);              /* 場面2〜5の紙の地 */
   --color-text: var(--color-binroujizome);        /* 本文の文字 */
   --color-text-subtle: var(--color-nibiiro);      /* 補足の文字 */
   /* カードの地。地の色（--color-bg）とは別に持つ。

@@ -1,5 +1,5 @@
 /*
-  場面1〜4の糸と、場面2〜4の紙を、スクロールの位置に合わせて動かす。
+  場面1〜5の糸と、場面2〜5の紙を、スクロールの位置に合わせて動かす。
   位置の計算は paper-layout.ts、文章と置き場所は sections/PaperFilm.astro にある。
 
   しくみ：
@@ -10,19 +10,22 @@
   見せ方は3つ（film・still・flow）。違いと切り替えの条件は PaperFilm.astro に書いてある
 */
 import {
+  KEEPS,
   NOTES,
   PAPERS,
   PILE,
   PILE_HEIGHT,
   PILE_WIDTH,
+  STACKS,
   YARN_IN,
-  YARN_OUT,
   YARN_SHAPES,
   cut,
+  keepState,
   noteState,
   paperState,
   pileState,
   singleState,
+  stackState,
   toPath,
   yarnPoints,
   type PaperState,
@@ -35,6 +38,10 @@ const find = <T extends Element = HTMLElement>(name: string) =>
   document.querySelector<T>(`[data-thread="${name}"]`);
 
 const POINTS = 420; // 糸1本を、いくつの点で描くか
+
+/* 場面4→5へ移り始める位置と、移り終わる位置（画面の高さの何倍か） */
+const PLANS_FROM = 3.55;
+const PLANS_TO = 4.95;
 
 /* 線の上に、等しい間隔で点を打つ */
 function sample(d: string): Point[] {
@@ -59,30 +66,33 @@ export function startPapers() {
   const problems = find('problems');
   const changes = find('changes');
   const tools = find('tools');
+  const plans = find('plans');
   const threadFv = find<SVGPathElement>('thread-fv');
   const yarn = find<SVGPathElement>('yarn');
-  const tail = find<SVGPathElement>('tail');
-  const tailSpace = find('tail-space');
   /* 1つでも欠けていたら何もしない。文章はそのまま読める */
-  if (!fv || !fvHeading || !illust || !film || !stage || !canvas || !cards || !pile || !problems || !changes || !tools) return;
-  if (!threadFv || !yarn || !tail || !tailSpace) return;
+  if (!fv || !fvHeading || !illust || !film || !stage || !canvas || !cards || !pile || !problems || !changes || !tools || !plans) return;
+  if (!threadFv || !yarn) return;
 
   /* 動きを減らす設定。描き終わった絵を、動かさずに見せる */
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const papersIn = (el: Element) => [...el.querySelectorAll<HTMLElement>('[data-paper]')];
-  const papers = papersIn(cards); // 紙5枚、ふせん2枚の順
+  const papers = papersIn(cards); // 紙5枚、ふせん2枚、手元に残る紙2枚の順
   const pilePapers = papersIn(pile);
   const singles = [...canvas.querySelectorAll<HTMLElement>('[data-single]')]; // スマホで言葉に添える紙の置き場所
-  /* 場面ごとの言葉。head：見出し　caps：項目 */
+  const stacks = [...plans.querySelectorAll<HTMLElement>('[data-stack]')]; // 同じく、場面5の紙の置き場所
+  /* 場面ごとの言葉。head：見出し　caps：項目　note：補足（場面4と5だけ） */
   const wordsOf = (scene: HTMLElement) => ({
     head: scene.querySelector<HTMLElement>('.film-head')!,
     caps: [...scene.querySelectorAll<HTMLElement>('.film-cap')],
+    note: scene.querySelector<HTMLElement>('.film-note'),
   });
   const problemWords = wordsOf(problems);
   const changeWords = wordsOf(changes);
   const toolWords = wordsOf(tools);
-  const note = tools.querySelector<HTMLElement>('.film-note')!;
-  const allWords = [problemWords, changeWords, toolWords].flatMap(({ head, caps }) => [head, ...caps]).concat(note);
+  const planWords = wordsOf(plans);
+  const allWords = [problemWords, changeWords, toolWords, planWords].flatMap(({ head, caps, note }) =>
+    note ? [head, ...caps, note] : [head, ...caps],
+  );
   const shapes = YARN_SHAPES.map(sample);
 
   /* いまの見せ方（film・still・flow）。条件は CSS の @media だけに書き、ここでは結果を読む */
@@ -113,7 +123,8 @@ export function startPapers() {
   };
 
   /* 文字の出し入れ。読み上げソフトにはいつも伝わるように、visibility ではなく透明度だけを変える */
-  const fade = (el: HTMLElement, k: number, distance = 10) => {
+  const fade = (el: HTMLElement | null, k: number, distance = 10) => {
+    if (!el) return;
     const v = smooth(clamp(k));
     el.style.opacity = String(v);
     el.style.transform = `translateY(${n(distance * (1 - v))}px)`;
@@ -163,10 +174,6 @@ export function startPapers() {
         `C${n(x1)} ${n(lerp(y1, H, 0.62))} ${n(x2)} ${n(lerp(y1, H, 0.38))} ${n(x2)} ${n(H)}`,
     );
 
-    /* 場面4のあとの糸。余白の4分の3まで下りて止まる */
-    const x3 = wide ? ox + YARN_OUT * scale : margin;
-    tail.setAttribute('d', `M${n(x3)} 0L${n(x3)} ${n(tailSpace.offsetHeight * 0.75)}`);
-
     /*
       スマホの糸：右の余白を下り、紙の山の後ろでだけよれて、あとはまっすぐ。
       x(0.5) は「山の幅の半分の位置」、y(0.5) は「山の高さの半分の位置」
@@ -193,12 +200,10 @@ export function startPapers() {
       ox,
       oy,
       stageH: stageBox.height,
-      filmH: film.getBoundingClientRect().height,
       fvH: H,
-      /* 糸の3つの形を、画面の座標に直しておく */
+      /* 糸の4つの形を、画面の座標に直しておく */
       yarns: shapes.map((shape) => shape.map(([x, y]): Point => [ox + x * scale, oy + y * scale])),
       reachFv: reveal(threadFv),
-      reachTail: reveal(tail),
       /* ここから下はスマホ用 */
       reachYarn: wide ? null : reveal(yarn),
       pileTop: pileBox.top - stageBox.top,
@@ -223,12 +228,21 @@ export function startPapers() {
               },
             };
           }),
+      stacks: wide
+        ? []
+        : stacks.map((box, group) => {
+            const area = box.getBoundingClientRect();
+            return { box, cards: papersIn(box), top: area.top - stageBox.top, scale: area.width / STACKS[group].w };
+          }),
     };
   };
   let place: ReturnType<typeof measure>;
 
-  /* 紙を1枚、計算した位置に置く。値は下絵の座標なので、画面での倍率 scale をかける */
-  const putPaper = (card: HTMLElement, state: PaperState, scale: number) => {
+  /*
+    紙を1枚、計算した位置に置く。値は下絵の座標なので、画面での倍率 scale をかける。
+    bold：紙を小さく置くときに、線を何倍まで太らせるか（もとの太さのままだと、線が細くて見えにくい）
+  */
+  const putPaper = (card: HTMLElement, state: PaperState, scale: number, bold = clamp(0.72 / state.scale, 1, 1.7)) => {
     const faces = [...card.children] as HTMLElement[];
     const front = Math.min(faces.length - 1, Math.round(state.turn)); // いま見えている面
     faces.forEach((face, i) => (face.hidden = i !== front));
@@ -239,6 +253,9 @@ export function startPapers() {
     card.style.zIndex = String(state.z);
     card.style.opacity = String(state.opacity);
     card.style.visibility = state.opacity < 0.01 ? 'hidden' : '';
+    /* 紙の中の線をすべて引き直すことになるので、変わったときだけ書く */
+    const t = bold.toFixed(1);
+    if (card.style.getPropertyValue('--t') !== t) card.style.setProperty('--t', t);
   };
 
   /*
@@ -254,14 +271,17 @@ export function startPapers() {
   let swing = 0;
   let swingSpeed = 0;
 
-  /* 場面2〜4の紙7枚（ふせんを含む）を、進み具合に合わせて置く */
+  /* 場面2〜5の紙9枚（ふせんと、手元に残る紙を含む）を、進み具合に合わせて置く */
   const putPapers = (cards: HTMLElement[], progress: Progress) => {
     PAPERS.forEach((_, i) => putPaper(cards[i], paperState(i, progress), place.scale));
     NOTES.forEach((_, i) => putPaper(cards[PAPERS.length + i], noteState(i, progress), place.scale));
+    KEEPS.forEach((_, i) =>
+      putPaper(cards[PAPERS.length + NOTES.length + i], keepState(i, progress), place.scale),
+    );
   };
 
   /*
-    「動きを減らす」設定の、広い画面。紙と糸の写しを場面ごとに作り、止まった絵を3枚並べる。
+    「動きを減らす」設定の、広い画面。紙と糸の写しを場面ごとに作り、止まった絵を4枚並べる。
     画面の幅が変わるたびに、前の写しを消して作り直す
   */
   let copies: Element[] = [];
@@ -270,15 +290,16 @@ export function startPapers() {
     copies = [];
     if (place.mode !== 'still') return;
     const { scale, yarns } = place;
-    [problems, changes, tools].forEach((scene, i) => {
-      const progress = { enter: 1, tidy: i > 0 ? 1 : 0, tools: i > 1 ? 1 : 0 };
+    [problems, changes, tools, plans].forEach((scene, i) => {
+      const progress = { enter: 1, tidy: i > 0 ? 1 : 0, tools: i > 1 ? 1 : 0, plans: i > 2 ? 1 : 0 };
       const thread = yarn.parentElement!.cloneNode(true) as SVGElement;
       const line = thread.querySelector('path')!;
       line.removeAttribute('data-thread');
       /* 場面の中の座標に直す（yarns は、場面2の左上ではなく画面の左端が基準なので） */
       const points = yarnPoints(yarns, progress, 0).map(([x, y]): Point => [x - place.ox, y]);
-      const ordered = i > 1 ? points.reverse() : points; // 場面4の糸は、点が下から上へ並んでいる
-      line.setAttribute('d', toPath(i === 1 ? ordered : cut(ordered, 0, 960 * scale)));
+      const ordered = i === 2 ? points.reverse() : points; // 場面4の糸は、点が下から上へ並んでいる
+      /* 場面2と4の糸は縦に抜けるので、場面の高さで切る。3と5は横に抜けるので、切らない */
+      line.setAttribute('d', toPath(i % 2 ? ordered : cut(ordered, 0, 960 * scale)));
       line.style.stroke = i > 0 ? 'var(--color-accent)' : '';
       const sheet = cards.cloneNode(true) as HTMLElement;
       sheet.removeAttribute('data-thread');
@@ -290,14 +311,11 @@ export function startPapers() {
 
   /* ===== スクロールの位置 s（場面2の上端が、画面の上端に着いてからの px）を、絵にする ===== */
   const render = (s: number) => {
-    const { V, mode, filmH, fvH, reachFv, reachTail } = place;
+    const { V, mode, fvH, reachFv } = place;
     /* 糸の先端は、いつも画面の上から約8割のところ。場面2の上端からの高さで表す */
     const tip = still ? Infinity : Math.min(s + V * 0.82, allowed);
 
     draw(threadFv, still ? 1 : grown * reachFv(V + s + fvH)); // 場面1の糸は、画面の下端まで
-    draw(tail, reachTail(tip - filmH));
-    /* 動かない縦並びでは染まる途中を見せられないので、糸は最後まで檳榔子染のままにする */
-    tail.style.stroke = mode === 'flow' && still ? '' : 'var(--color-accent)';
 
     if (mode === 'film') renderFilm(s, tip);
     if (mode === 'flow') renderFlow(s, tip);
@@ -307,7 +325,10 @@ export function startPapers() {
   const renderFlow = (s: number, tip: number) => {
     const { V, reachYarn, pileTop, pileScale } = place;
     draw(yarn, reachYarn!(tip));
-    /* 糸は、紙の山を抜けたところから、画面半分ぶんかけて染まる */
+    /*
+      糸は、紙の山を抜けたところから、画面半分ぶんかけて染まる。
+      動かない縦並びでは染まる途中を見せられないので、最後まで檳榔子染のままにする
+    */
     const pileEnd = pileTop + PILE_HEIGHT * pileScale;
     dyeYarn(still ? 0 : smooth(seg(tip, pileEnd, pileEnd + V * 0.5)));
 
@@ -320,6 +341,16 @@ export function startPapers() {
     place.singles.forEach(({ card, top, scale, size }, i) => {
       putPaper(card, singleState(i, still ? 1 : seg(bottom, top + V * 0.22, top + V * 0.6), size), scale);
     });
+    /* 場面5の紙は、重なった状態から開く。とても小さく置くので、線を多めに太らせる */
+    place.stacks.forEach(({ box, cards, top, scale }, group) => {
+      const k = still ? 1 : seg(bottom, top + V * 0.1, top + V * 0.45);
+      /* 1枚ずつ透かすと、重なった紙が透けて見えるので、置き場所ごと透かす */
+      box.style.opacity = String(Math.min(1, smooth(k) * 4));
+      cards.forEach((card, i) => {
+        const state = stackState(group, i, k);
+        putPaper(card, state, scale, clamp(0.5 / (state.scale * scale), 1, 2.4));
+      });
+    });
   };
 
   /* 広い画面：画面を留めたまま、同じ紙と糸が形を変える */
@@ -329,9 +360,10 @@ export function startPapers() {
     const progress = {
       enter: seg(s, -V * 0.62, V * 0.05),
       tidy: seg(s, V * 0.3, V * 1.4), // 場面2→3。このあと 1.85V まで、読む時間として止まる
-      tools: seg(s, V * 1.85, V * 3.1), // 場面3→4。このあと 3.4V で、画面を留めるのが終わる
+      tools: seg(s, V * 1.85, V * 3.1), // 場面3→4。このあと 3.55V まで止まる
+      plans: seg(s, V * PLANS_FROM, V * PLANS_TO), // 場面4→5。このあと 5.25V で、画面を留めるのが終わる
     };
-    const { enter, tidy, tools: shift } = progress;
+    const { enter, tidy, tools: shift, plans: climb } = progress;
     putPapers(papers, progress);
 
     /* 糸が張りきるところで、はじいたように震える。スクロールの勢い（swing）でも少し揺れる */
@@ -339,17 +371,10 @@ export function startPapers() {
     const pluck = swing * 0.5 + 9 * Math.sin(snap * Math.PI * 4) * (1 - snap);
     /*
       場面2では、画面の上端で場面1の糸につながるように切る。
-      引かれ始めたら両端とも画面の外へ出るので、上は切らない。
-      場面4の形になりきったら、画面の下端で次の糸につながるように切る（この形の点は下から上へ並ぶので、逆にして切る）
+      引かれ始めたら両端とも画面の外へ出るので、切らない
     */
     const points = yarnPoints(yarns, progress, pluck);
-    const line =
-      tidy === 0
-        ? cut(points, 0, Math.min(tip, stageH))
-        : shift === 1
-          ? cut([...points].reverse(), -Infinity, Math.min(tip, stageH))
-          : cut(points, -Infinity, tip);
-    yarn.setAttribute('d', toPath(line));
+    yarn.setAttribute('d', toPath(tidy === 0 ? cut(points, 0, Math.min(tip, stageH)) : points));
     /* 張るのに合わせて染まる */
     dyeYarn(smooth(seg(tidy, 0.45, 0.85)));
 
@@ -361,10 +386,20 @@ export function startPapers() {
     const leave = 1 - seg(shift, 0, 0.16);
     fade(changeWords.head, Math.min(seg(tidy, 0.5, 0.7), leave));
     changeWords.caps.forEach((el, i) => fade(el, Math.min(seg(tidy, 0.66 + i * 0.1, 0.8 + i * 0.1), leave)));
-    fade(toolWords.head, seg(shift, 0.28, 0.5));
+    const leaveTools = 1 - seg(climb, 0, 0.16);
+    fade(toolWords.head, Math.min(seg(shift, 0.28, 0.5), leaveTools));
     /* 道具の言葉は、その道具が広がり終わるころに出る。数字は出る順番（広がるのは テンプレートが最初） */
-    [3, 0, 1, 2].forEach((order, i) => fade(toolWords.caps[i], seg(shift, 0.7 + order * 0.06, 0.84 + order * 0.05)));
-    fade(note, seg(shift, 0.92, 1));
+    [3, 0, 1, 2].forEach((order, i) =>
+      fade(toolWords.caps[i], Math.min(seg(shift, 0.7 + order * 0.06, 0.84 + order * 0.05), leaveTools)),
+    );
+    fade(toolWords.note, Math.min(seg(shift, 0.92, 1), leaveTools));
+
+    /* プランは、紙が階段に載り終わるころに、下の段から順に出る */
+    fade(planWords.head, seg(climb, 0.3, 0.5));
+    planWords.caps.forEach((el, i) => fade(el, seg(climb, 0.7 + i * 0.06, 0.82 + i * 0.06)));
+    fade(planWords.note, seg(climb, 0.9, 1));
+    /* 見えていないリンクを、押せないようにする */
+    plans.toggleAttribute('data-shown', climb > 0.95);
   };
 
   /* ===== 動かす ===== */
@@ -453,6 +488,14 @@ export function startPapers() {
   else illust.addEventListener('untangle:done', release, { once: true });
 
   addEventListener('scroll', wake, { passive: true });
+  /*
+    キーボードの Tab で場面5のリンクに入ったとき、まだ場面5が見えていなければ、見える位置まで送る。
+    画面を留めている間は、どの場面の要素も「画面の中にある」ことになり、ブラウザが自分では送ってくれないため
+  */
+  plans.addEventListener('focusin', () => {
+    const shown = place.V * (PLANS_TO + 0.05);
+    if (place.mode === 'film' && scrollPosition() < shown) scrollBy(0, shown - scrollPosition());
+  });
   let lastWidth = innerWidth;
   let lastHeight = innerHeight;
   addEventListener('resize', () => {

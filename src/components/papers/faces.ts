@@ -1,4 +1,4 @@
-// 場面2〜4の紙の「面」。トップの手描きの絵に合わせて描く。
+// 場面2〜5の紙の「面」。トップの手描きの絵に合わせて描く。
 // 見た目は Figma「紙の絵｜トップの手描きに合わせる3案」の C（文字なし、絵だけ）。
 // トップの絵の □ ○ △ を紙の中にも使い、場面をつなぐ。文字がないので、日本語と英語で同じ絵を使える。
 // 紙の大きさと置き場所は、合意済みの試作のまま（位置は scripts/paper-layout.ts）。
@@ -14,11 +14,12 @@ interface PaperOptions {
   color?: Color; // 紙の地の色
   radius?: number; // 角の丸み（スマホの形の紙）
   fold?: number; // 右上の角を折る大きさ
+  line?: number; // ふちの線の太さ
 }
 
 /* 紙を1枚描く。先に地を塗り、中身を描き、最後にふちの線を重ねる */
 function paper(w: number, h: number, seed: number, draw: (pen: Pen) => void, options: PaperOptions = {}): Face {
-  const { color = 'paper', radius, fold } = options;
+  const { color = 'paper', radius, fold, line = 2.8 } = options;
   const pen = createPen(seed);
   if (fold) {
     const cut = w - fold;
@@ -32,7 +33,7 @@ function paper(w: number, h: number, seed: number, draw: (pen: Pen) => void, opt
   draw(pen);
   /* 同じ seed のペンで描くと、塗りと同じゆがみのふちになる */
   const outline = createPen(seed);
-  outline.rect(1, 1, w - 2, h - 2, { width: 2.8, radius });
+  outline.rect(1, 1, w - 2, h - 2, { width: line, radius });
   return { w, h, svg: pen.done() + outline.done() };
 }
 
@@ -250,6 +251,41 @@ export const FACES = {
     pen.circle(302, 250, 17, { fill: 'accent', width: 2.4 });
     check(pen, 294, 250, 0.9);
   }),
+
+  /* ===== 手元に残るもの ===== */
+  /* 相談メモ：話したこと（吹き出し）と、次に進む方向（矢印） */
+  memo: paper(
+    200,
+    250,
+    39,
+    (pen) => {
+      pen.path('M26 24C70 21 116 22 160 24C166 24 168 27 168 32C169 44 169 56 168 68C167 74 165 76 160 76C130 78 100 78 72 77L56 93L57 77C46 78 36 78 26 77C20 76 18 73 18 68C17 56 17 44 18 32C18 27 20 24 26 24Z', { fill: 'skin', width: 1.6 });
+      pen.wave(40, 50, 104, 4, 10, 1.9);
+      pen.lines(24, 118, 152, [1, 0.9, 0.96, 0.55], 16, 1.4);
+      pen.line(24, 188, 176, 188, { width: 1.4 });
+      pen.path('M26 218C38 216 48 216 60 218M52 212L60 218L52 224', { width: 1.8 });
+      pen.wave(74, 218, 78, 4, 10, 1.9);
+    },
+    { line: 2.2 },
+  ),
+  /* 棚卸しレポート：3枚綴り。見つかったことを、大きい順に並べる */
+  report: (() => {
+    const pen = createPen(41);
+    pen.rect(13, 2, 235, 259, { fill: 'paper', width: 1.6 });
+    pen.rect(8, 6, 235, 259, { fill: 'paper', width: 1.6 });
+    pen.rect(1, 10, 237, 259, { fill: 'paper', width: 0 });
+    pen.band(2, 11, 54, 257, 'surface', 'right');
+    pen.rect(1, 10, 237, 259);
+    for (const y of [40, 92, 188, 240]) pen.line(20, y, 36, y, { width: 1.6 });
+    pen.wave(76, 42, 104, 4, 10, 1.9);
+    pen.lines(76, 68, 138, [1, 0.7], 16, 1.4);
+    (['accent', 'yellow', 'skin'] as const).forEach((fill, i) => {
+      pen.circle(86, 118 + i * 46, 10, { fill, width: 1.5 });
+      pen.rect(106, 110 + i * 46, [110, 79, 50][i], 17, { fill, width: 1.4 });
+    });
+    pen.line(76, 242, 168, 242, { width: 1.4 });
+    return { w: 250, h: 270, svg: pen.done() };
+  })(),
 } satisfies Record<string, Face>;
 
 export type FaceName = keyof typeof FACES;
