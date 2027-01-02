@@ -11,7 +11,7 @@
 // 動きは scripts/paper-scroll.ts、位置の計算は scripts/paper-layout.ts にある。
 // data-thread="…" は、その2つが要素を探すための印。
 //
-// ※作りかけ: いま動くのは場面3まで。場面4は、文章だけを仮に下に置いている
+// ※作りかけ: スマホと「動きを減らす」設定では、まだ紙が出ず、文章だけが縦に並ぶ
 import PaperCard from '../papers/PaperCard.astro';
 import FilmText from '../FilmText.astro';
 import { NOTES, PAPERS } from '../../scripts/paper-layout';
@@ -30,6 +30,13 @@ const changeSpots = [
   [100, 680],
   [600, 680],
   [1057, 680],
+];
+// 場面4の言葉の置き場所。広がった道具の左右。順番は ルール・テンプレート・ガイドライン・AI制作フロー
+const toolSpots = [
+  [100, 430],
+  [1172, 375],
+  [1172, 625],
+  [100, 670],
 ];
 const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
 ---
@@ -81,30 +88,31 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
           ))}
         </dl>
       </section>
+
+      <section class="scene scene-tools" data-thread="tools" aria-labelledby="system-heading">
+        <div class="film-head" style={spot([100, 84])}>
+          <p class="film-label">{system.label}</p>
+          <h2 class="film-heading" id="system-heading"><FilmText text={system.heading} heading /></h2>
+        </div>
+        <dl>
+          {system.nodes.map((node, i) => (
+            <div class="film-cap" style={spot(toolSpots[i])}>
+              <dt class="film-word">{node.title}</dt>
+              <dd class="film-text"><FilmText text={node.description} /></dd>
+            </div>
+          ))}
+        </dl>
+        <p class="film-small film-note" style={spot([1172, 785])}><FilmText text={system.note} /></p>
+      </section>
     </div>
   </div>
 </div>
 
-{/* ※仮: ここから下は、次の区切りで上の .canvas の中へ移す */}
-<div class="film-rest">
+{/* 場面4のあと、糸が下へ抜けて止まる余白。※要確認: 止まる位置（場面5から先へつなぐかは、まだ決めていない） */}
+<div class="film-tail" data-thread="tail-space">
   <svg class="thread-layer" aria-hidden="true">
     <path data-thread="tail" class="thread-draw" pathLength="1"></path>
   </svg>
-  <section class="container scene" aria-labelledby="system-heading">
-    <div class="film-head">
-      <p class="film-label">{system.label}</p>
-      <h2 class="film-heading" id="system-heading"><FilmText text={system.heading} heading /></h2>
-    </div>
-    <dl>
-      {system.nodes.map((node) => (
-        <div class="film-cap">
-          <dt class="film-word">{node.title}</dt>
-          <dd class="film-text"><FilmText text={node.description} /></dd>
-        </div>
-      ))}
-    </dl>
-    <p class="film-small"><FilmText text={system.note} /></p>
-  </section>
 </div>
 
 <script>
@@ -115,9 +123,13 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
 <style>
   /* ===== 基本：縦に流す並べ方 ===== */
   .stage,
-  .film-rest {
+  .film-tail {
     /* 糸を重ねるときの基準 */
     position: relative;
+  }
+
+  .film-tail {
+    height: 160px;
   }
 
   .cards {
@@ -185,8 +197,8 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
   */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 600px) {
     .film {
-      /* ※仮: 285 − 100 ＝ 185svh ぶん画面を留める。場面4まで入ると 440svh になる */
-      height: 285svh;
+      /* 440 − 100 ＝ 340svh ぶん、画面を留める。場面の区切りの位置は paper-scroll.ts の render() */
+      height: 440svh;
       /* 傾いた紙が画面の端からはみ出しても、横スクロールを出さない（clip は sticky を壊さない） */
       overflow-x: clip;
     }
@@ -226,8 +238,8 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
       visibility: visible;
     }
 
-    /* 場面3の言葉は場面2に重なっているので、JavaScript が出し入れを始めるまで見せない */
-    .film:not([data-ready]) [data-thread='changes'] {
+    /* 場面3と4の言葉は場面2に重なっているので、JavaScript が出し入れを始めるまで見せない */
+    .film:not([data-ready]) :is([data-thread='changes'], [data-thread='tools']) {
       opacity: 0;
     }
 
@@ -247,7 +259,8 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
 
     /* --x と --y は、下絵での左と上の位置（HTML の style に書いてある） */
     .canvas .film-head,
-    .canvas .film-cap {
+    .canvas .film-cap,
+    .canvas .film-note {
       position: absolute;
       left: calc(var(--x) * var(--u));
       top: calc(var(--y) * var(--u));
@@ -270,6 +283,16 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
 
     .canvas .film-word {
       font-size: calc(36 * var(--u));
+    }
+
+    /* 道具の名前は長いので、3つの言葉より小さく（h3 と同じ 24px） */
+    .canvas .scene-tools .film-word {
+      font-size: calc(24 * var(--u));
+      line-height: 1.6;
+    }
+
+    .canvas .film-note {
+      margin-top: 0;
     }
 
     .canvas .film-text {
