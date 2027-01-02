@@ -7,9 +7,9 @@
   ・render() で、いまのスクロール位置の絵を描く
   絵はスクロール位置だけで決まる。上に戻しても、途中で読み込み直しても、同じ場所なら同じ絵になる。
 
-  ※作りかけ: いまは場面2まで。場面3・4とスマホの紙は、次の区切りで足す
+  ※作りかけ: いまは場面3まで。場面4とスマホの紙は、次の区切りで足す
 */
-import { NOTES, PAPERS, YARN_IN, YARN_OUT, YARN_SHAPES, cut, noteState, paperState, toPath, type PaperState } from './paper-layout';
+import { NOTES, PAPERS, YARN_IN, YARN_SHAPES, cut, noteState, paperState, toPath, yarnPoints, type PaperState } from './paper-layout';
 import { clamp, lerp, n, seg, smooth, type Point } from './thread';
 
 /* data-thread="名前" をつけた要素を探す */
@@ -38,17 +38,25 @@ export function startPapers() {
   const canvas = find('canvas');
   const cards = find('cards');
   const problems = find('problems');
+  const changes = find('changes');
   const threadFv = find<SVGPathElement>('thread-fv');
   const yarn = find<SVGPathElement>('yarn');
   const tail = find<SVGPathElement>('tail');
   /* 1つでも欠けていたら何もしない。文章はそのまま読める */
-  if (!fv || !fvHeading || !illust || !film || !stage || !canvas || !cards || !problems) return;
+  if (!fv || !fvHeading || !illust || !film || !stage || !canvas || !cards || !problems || !changes) return;
   if (!threadFv || !yarn || !tail) return;
 
   /* 動きを減らす設定。描き終わった静止画を見せる */
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const papers = [...cards.querySelectorAll<HTMLElement>('[data-paper]')]; // 紙5枚、ふせん2枚の順
-  const problemWords = [...problems.querySelectorAll<HTMLElement>('.film-cap')];
+  /* 場面ごとの言葉。head：見出し　caps：3つの項目 */
+  const wordsOf = (scene: HTMLElement) => ({
+    head: scene.querySelector<HTMLElement>('.film-head')!,
+    caps: [...scene.querySelectorAll<HTMLElement>('.film-cap')],
+  });
+  const problemWords = wordsOf(problems);
+  const changeWords = wordsOf(changes);
+  const allWords = [problemWords, changeWords].flatMap(({ head, caps }) => [head, ...caps]);
   const shapes = YARN_SHAPES.map(sample);
 
   /* 画面を留める見せ方かどうか。条件は CSS の @media だけに書き、ここでは結果を読む */
@@ -123,9 +131,8 @@ export function startPapers() {
         `C${n(x1)} ${n(lerp(y1, H, 0.62))} ${n(x2)} ${n(lerp(y1, H, 0.38))} ${n(x2)} ${n(H)}`,
     );
 
-    /* ※仮: 場面2のあとは、少し下りたところで止める（次の区切りで場面3につなぐ） */
-    const x3 = pinned ? ox + YARN_OUT * scale : margin;
-    tail.setAttribute('d', `M${n(x3)} 0L${n(x3)} 120`);
+    /* ※仮: スマホの糸は、場面3のあと少し下りたところで止める。広い画面では、次の区切りで場面4につなぐ */
+    tail.setAttribute('d', `M${n(margin)} 0L${n(margin)} 120`);
 
     return {
       V,
@@ -137,8 +144,8 @@ export function startPapers() {
       stageH: stageBox.height,
       filmH: film.getBoundingClientRect().height,
       fvH: H,
-      /* 場面2の糸を、画面の座標に直しておく */
-      messy: shapes[0].map(([x, y]): Point => [ox + x * scale, oy + y * scale]),
+      /* 糸の3つの形を、画面の座標に直しておく */
+      yarns: shapes.map((shape) => shape.map(([x, y]): Point => [ox + x * scale, oy + y * scale])),
       reachFv: reveal(threadFv),
       reachTail: reveal(tail),
     };
@@ -169,14 +176,18 @@ export function startPapers() {
   let grown = still ? 1 : 0;
   let allowed = still ? Infinity : 0;
 
+  /* スクロールの勢いで糸がはじかれる揺れ（px）と、その速さ。止まると、だんだん収まる */
+  let swing = 0;
+  let swingSpeed = 0;
+
   /* ===== スクロールの位置 s（場面2の上端が、画面の上端に着いてからの px）を、絵にする ===== */
   const render = (s: number) => {
-    const { V, pinned, margin, stageH, filmH, fvH, messy, reachFv, reachTail } = place;
+    const { V, pinned, margin, stageH, filmH, fvH, yarns, reachFv, reachTail } = place;
     /* 糸の先端は、いつも画面の上から約8割のところ。場面2の上端からの高さで表す */
     const tip = still ? Infinity : Math.min(s + V * 0.82, allowed);
 
     draw(threadFv, still ? 1 : grown * reachFv(V + s + fvH)); // 場面1の糸は、画面の下端まで
-    draw(tail, reachTail(tip - filmH));
+    draw(tail, pinned ? 0 : reachTail(tip - filmH));
 
     if (!pinned) {
       /* ※仮: スマホは、右の余白をまっすぐ下りるだけ（最後の区切りで、紙と一緒に作る） */
@@ -186,14 +197,35 @@ export function startPapers() {
     }
 
     /* 場面2に入る。すべり込みは、場面2の上端が画面の下から 38% に見えたころに始まる */
-    const progress = { enter: seg(s, -V * 0.62, V * 0.05), tidy: 0, tools: 0 };
+    const progress = {
+      enter: seg(s, -V * 0.62, V * 0.05),
+      tidy: seg(s, V * 0.3, V * 1.4), // 場面2→3。このあと 1.85V まで、読む時間として止まる
+      tools: 0, // ※作りかけ: 場面3→4
+    };
+    const { enter, tidy } = progress;
     PAPERS.forEach((_, i) => putPaper(papers[i], paperState(i, progress)));
     NOTES.forEach((_, i) => putPaper(papers[PAPERS.length + i], noteState(i, progress)));
 
-    yarn.setAttribute('d', toPath(cut(messy, 0, Math.min(tip, stageH))));
+    /* 糸が張りきるところで、はじいたように震える。スクロールの勢い（swing）でも少し揺れる */
+    const snap = seg(tidy, 0.66, 1);
+    const pluck = swing * 0.5 + 9 * Math.sin(snap * Math.PI * 4) * (1 - snap);
+    /*
+      場面2では、画面の上端で場面1の糸につながるように切る。
+      引かれ始めたら両端とも画面の外へ出るので、上は切らない
+    */
+    const points = yarnPoints(yarns, progress, pluck);
+    yarn.setAttribute('d', toPath(tidy === 0 ? cut(points, 0, Math.min(tip, stageH)) : cut(points, -Infinity, tip)));
+    /* 張るのに合わせて、檳榔子染から浅縹に染まる */
+    const dye = smooth(seg(tidy, 0.45, 0.85)) * 100;
+    yarn.style.stroke = `color-mix(in srgb, var(--color-accent) ${n(dye)}%, var(--color-text))`;
 
-    /* 3つの言葉は、紙がそろうころに順番に出る */
-    problemWords.forEach((el, i) => fade(el, seg(progress.enter, 0.45 + i * 0.12, 0.7 + i * 0.12), 8));
+    /* 言葉は、前の場面の文が消えてから次の文を出す。紙がそろうのに合わせて、左から順に出る */
+    fade(problemWords.head, 1 - seg(tidy, 0.02, 0.22), -8);
+    problemWords.caps.forEach((el, i) =>
+      fade(el, Math.min(seg(enter, 0.45 + i * 0.12, 0.7 + i * 0.12), 1 - seg(tidy, 0.02, 0.18)), 8),
+    );
+    fade(changeWords.head, seg(tidy, 0.5, 0.7));
+    changeWords.caps.forEach((el, i) => fade(el, seg(tidy, 0.66 + i * 0.1, 0.8 + i * 0.1)));
   };
 
   /* ===== 動かす ===== */
@@ -202,6 +234,7 @@ export function startPapers() {
   let running = false;
   let released = false; // 場面1の絵が終わったか
   let time = 0;
+  let last = scrollPosition(); // 前のコマの位置。スクロールの勢いを知るため
 
   const tick = (now: number) => {
     const s = scrollPosition();
@@ -219,10 +252,18 @@ export function startPapers() {
 
     current += (s - current) * (1 - 0.8 ** f); // 少しだけ遅れて追いかけ、手触りをやわらかくする
     if (Math.abs(s - current) < 0.3) current = s;
+
+    /* ばねの計算。勢いに引っぱられ、少し行き過ぎてから戻る */
+    const pull = place.pinned ? clamp(((s - last) / f) * 0.5, -16, 16) : 0;
+    last = s;
+    swingSpeed = (swingSpeed + (pull - swing) * 0.16 * f) * 0.82 ** f;
+    swing += swingSpeed * f;
+    const swinging = Math.abs(swing) > 0.05 || Math.abs(swingSpeed) > 0.05;
+    if (!swinging) swing = swingSpeed = 0;
     render(current);
 
     const growing = released && (grown < 1 || allowed !== Infinity);
-    if (growing || current !== s) requestAnimationFrame(tick);
+    if (growing || swinging || current !== s) requestAnimationFrame(tick);
     else {
       running = false; // 止まったら計算をやめて、電池を使わない
       delete cards.dataset.moving;
@@ -238,12 +279,13 @@ export function startPapers() {
 
   const relayout = () => {
     /* 位置をはかる前に、出し入れの途中の見え方を消して、CSS の状態に戻す */
-    for (const el of problemWords) {
+    for (const el of allWords) {
       el.style.opacity = '';
       el.style.transform = '';
     }
     place = measure();
-    current = scrollPosition();
+    yarn.style.stroke = ''; // 画面を留めない見せ方に変わったとき、染まった色を残さない
+    current = last = scrollPosition();
     render(current);
     wake();
   };

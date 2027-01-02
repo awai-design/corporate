@@ -11,7 +11,7 @@
 // 動きは scripts/paper-scroll.ts、位置の計算は scripts/paper-layout.ts にある。
 // data-thread="…" は、その2つが要素を探すための印。
 //
-// ※作りかけ: いま動くのは場面2まで。場面3と4は、文章だけを仮に縦に並べている
+// ※作りかけ: いま動くのは場面3まで。場面4は、文章だけを仮に下に置いている
 import PaperCard from '../papers/PaperCard.astro';
 import FilmText from '../FilmText.astro';
 import { NOTES, PAPERS } from '../../scripts/paper-layout';
@@ -19,11 +19,17 @@ import { getText } from '../../i18n';
 
 const { film, system } = getText(Astro.currentLocale);
 
-// 場面2の言葉の置き場所（下絵の座標。紙にかからない位置）
+// 場面2の言葉の置き場所（下絵の座標。紙にかからない位置）。順番は 資料・受け渡し・試作
 const problemSpots = [
   [1200, 140],
   [1200, 600],
   [390, 600],
+];
+// 場面3の言葉の置き場所。そろった紙の下に、左をそろえて並べる
+const changeSpots = [
+  [100, 680],
+  [600, 680],
+  [1057, 680],
 ];
 const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
 ---
@@ -57,33 +63,33 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
           ))}
         </dl>
       </section>
+
+      <section class="scene" data-thread="changes" aria-labelledby="changes-heading">
+        <div class="film-head" style={spot([100, 84])}>
+          <p class="film-label">{film.changesLabel}</p>
+          <h2 class="film-heading" id="changes-heading"><FilmText text={film.changesHeading} heading /></h2>
+        </div>
+        <dl>
+          {film.items.map((item, i) => (
+            <div class="film-cap" style={spot(changeSpots[i])}>
+              <dt class="film-word">{item.word}</dt>
+              <dd class="film-text">
+                <FilmText text={item.result} />
+                <span class="film-small"><FilmText text={item.method} /></span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   </div>
 </div>
 
-{/* ※仮: ここから下の2つは、次の区切りで上の .canvas の中へ移す */}
+{/* ※仮: ここから下は、次の区切りで上の .canvas の中へ移す */}
 <div class="film-rest">
   <svg class="thread-layer" aria-hidden="true">
     <path data-thread="tail" class="thread-draw" pathLength="1"></path>
   </svg>
-  <section class="container scene" aria-labelledby="changes-heading">
-    <div class="film-head">
-      <p class="film-label">{film.changesLabel}</p>
-      <h2 class="film-heading" id="changes-heading"><FilmText text={film.changesHeading} heading /></h2>
-    </div>
-    <dl>
-      {film.items.map((item) => (
-        <div class="film-cap">
-          <dt class="film-word">{item.word}</dt>
-          <dd class="film-text">
-            <FilmText text={item.result} />
-            <span class="film-small"><FilmText text={item.method} /></span>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-
   <section class="container scene" aria-labelledby="system-heading">
     <div class="film-head">
       <p class="film-label">{system.label}</p>
@@ -112,10 +118,6 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
   .film-rest {
     /* 糸を重ねるときの基準 */
     position: relative;
-  }
-
-  .film-rest {
-    padding-top: 160px; /* ※仮 */
   }
 
   .cards {
@@ -183,8 +185,8 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
   */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 600px) {
     .film {
-      /* ※仮: 130 − 100 ＝ 30svh ぶん画面を留める。場面4まで入ると 440svh になる */
-      height: 130svh;
+      /* ※仮: 285 − 100 ＝ 185svh ぶん画面を留める。場面4まで入ると 440svh になる */
+      height: 285svh;
       /* 傾いた紙が画面の端からはみ出しても、横スクロールを出さない（clip は sticky を壊さない） */
       overflow-x: clip;
     }
@@ -224,9 +226,14 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
       visibility: visible;
     }
 
+    /* 場面3の言葉は場面2に重なっているので、JavaScript が出し入れを始めるまで見せない */
+    .film:not([data-ready]) [data-thread='changes'] {
+      opacity: 0;
+    }
+
     /*
       will-change は、動かす前にブラウザへ準備させる指定。
-      つけたままだと紙の文字がにじむことがあるので、動いている間だけにする
+      つけたままだと紙の線がにじむことがあるので、動いている間だけにする
     */
     .cards[data-moving] :global(.paper-card) {
       will-change: transform;
@@ -268,6 +275,11 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
     .canvas .film-text {
       font-size: max(13px, 18 * var(--u));
       letter-spacing: 0.02em;
+    }
+
+    .canvas .film-small {
+      font-size: max(12px, 15 * var(--u));
+      line-height: 1.7;
     }
 
     .canvas :global(.film-line) {

@@ -130,16 +130,31 @@ export const YARN_SHAPES = [
   `M${-FAR} 306L${1440 + FAR} 306`,
   `M720 ${900 + FAR}L720 900C720 810 620 700 700 560S940 290 1030 190S1300 130 1300 0L1300 ${-FAR}`,
 ];
-/* 場面2の糸が、画面の上端と下端を通る横の位置 */
+/* 場面2の糸が、画面の上端を通る横の位置 */
 export const YARN_IN = 600;
-export const YARN_OUT = 720;
+
+/*
+  いまの糸の形。3つの形の、同じ番号の点どうしの間を取る（3つとも点の数は同じ）。
+  pluck：張った糸を、指ではじいたときの揺れの大きさ（px）。よれているときは効かない
+*/
+export function yarnPoints([messy, tight, loose]: Point[][], { tidy, tools }: Progress, pluck: number): Point[] {
+  const pull = smooth(seg(tidy, 0.05, 0.72)); // 両側へ引かれて張る
+  const release = smooth(seg(tools, 0.1, 0.85)); // ゆるんで、下から上へ抜ける形になる
+  return messy.map((p, i) => {
+    const wave = pluck * pull * (1 - release) * Math.sin((i / (messy.length - 1)) * Math.PI * 3);
+    return [
+      lerp(lerp(p[0], tight[i][0], pull), loose[i][0], release),
+      lerp(lerp(p[1], tight[i][1], pull), loose[i][1], release) + wave,
+    ];
+  });
+}
 
 /* 点をつないだ線にする */
 export const toPath = (points: Point[]) =>
   points.length < 2 ? '' : `M${points.map((p) => `${n(p[0])} ${n(p[1])}`).join('L')}`;
 
 /*
-  線のうち、高さ top から bottom までの部分を切り出す。
+  線のうち、高さ top から bottom までの部分を切り出す（top に −Infinity を渡すと、上は切らない）。
   切り口にちょうどの高さの点を足す。足さないと、点の間隔（約12px）のぶん、前後の糸との間がすき間になる
 */
 export function cut(points: Point[], top: number, bottom: number): Point[] {
@@ -148,8 +163,8 @@ export function cut(points: Point[], top: number, bottom: number): Point[] {
     return [lerp(a[0], b[0], seg(y, a[1], b[1])), y];
   };
   const from = points.findIndex((p) => p[1] >= top);
-  if (from < 1 || bottom <= top) return [];
+  if (from < 0 || bottom <= top) return [];
   const to = points.findIndex((p, i) => i >= from && p[1] > bottom);
   const end = to < 0 ? points.length : to;
-  return [at(from, top), ...points.slice(from, end), ...(to < 0 ? [] : [at(to, bottom)])];
+  return [...(from ? [at(from, top)] : []), ...points.slice(from, end), ...(to < 0 ? [] : [at(to, bottom)])];
 }

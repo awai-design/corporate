@@ -41,10 +41,10 @@ const ALL_COLORS: Color[] = ['surface', 'accent', 'yellow', 'skin'];
 /* そろった資料は、色と形（○ □ △）だけが違う同じ型 */
 const sheet = (seed: number, color: Color, mark: (pen: Pen) => void) =>
   paper(340, 230, seed, (pen) => {
-    pen.band(2, 2, 111, 226, color, 'right');
+    pen.band(1, 1, 112, 228, color, 'right');
     mark(pen);
     pen.wave(138, 52, 100, 6, 13);
-    pen.lines(138, 98, 172, [1, 0.92, 0.97, 0.6], 22);
+    pen.lines(138, 98, 164, [1, 0.92, 0.97, 0.6], 22);
   });
 
 /* チェックの印 */
@@ -54,7 +54,7 @@ const check = (pen: Pen, x: number, y: number, size = 1) =>
 export const FACES = {
   /* ===== 散らかった紙（置き方も余白も、わざとばらばら） ===== */
   messyProposal: paper(360, 240, 3, (pen) => {
-    pen.band(2, 2, 356, 61, 'surface', 'bottom');
+    pen.band(1, 1, 358, 62, 'surface', 'bottom');
     pen.wave(142, 28, 77, 5.3, 10);
     pen.lines(20, 86, 320, [1, 0.96, 1, 0.55], 22);
     pen.rect(20, 178, 90, 44, { fill: 'yellow' });
@@ -156,7 +156,7 @@ export const FACES = {
   company: sheet(23, 'surface', (pen) => pen.rect(32, 90, 48, 48, { fill: 'paper', width: 2.4 })),
   plan: sheet(31, 'yellow', (pen) => pen.triangle(57, 118, 27, { fill: 'paper', width: 2.4 })),
   parts: paper(360, 300, 25, (pen) => {
-    pen.band(2, 2, 356, 35, 'base', 'bottom');
+    pen.band(1, 1, 358, 36, 'base', 'bottom');
     pen.circle(18, 19, 5, { fill: 'surface', width: 1.8 });
     pen.circle(34, 19, 5, { fill: 'yellow', width: 1.8 });
     pen.circle(50, 19, 5, { fill: 'accent', width: 1.8 });
@@ -178,7 +178,7 @@ export const FACES = {
     380,
     33,
     (pen) => {
-      pen.path('M3 24Q3 3 24 3H186Q207 3 207 24V150H3Z', { fill: 'accent', width: 0 });
+      pen.path('M1.5 23Q1.5 1 23 1H187Q209.5 1 209.5 23V150H1.5Z', { fill: 'accent', width: 0 });
       pen.line(3, 150, 207, 150);
       pen.line(90, 18, 120, 18, { width: 2.6 });
       pen.triangle(88, 112, 30, { fill: 'yellow', width: 2.4 });
@@ -209,7 +209,7 @@ export const FACES = {
   }),
   /* Figmaテンプレート：同じ型の表紙 */
   template: paper(460, 280, 29, (pen) => {
-    pen.band(310, 2, 148, 276, 'surface', 'left');
+    pen.band(310, 1, 149, 278, 'surface', 'left');
     pen.triangle(384, 140, 38, { fill: 'yellow', width: 2.6 });
     pen.wave(34, 70, 170, 9, 20, 3);
     pen.wave(34, 118, 120, 9, 20, 3);
@@ -217,7 +217,7 @@ export const FACES = {
   }),
   /* 社内ガイドライン：左は言葉づかい（吹き出し）、右は守ること */
   guide: paper(500, 320, 35, (pen) => {
-    pen.band(2, 2, 248, 316, 'skin', 'right');
+    pen.band(1, 1, 249, 318, 'skin', 'right');
     pen.path('M76 84C74 72 82 68 92 68L188 67C198 67 203 73 203 82L204 138C204 148 198 153 188 153L128 153L104 176L106 153L92 153C81 153 76 148 76 138Z', { fill: 'paper', width: 2.6 });
     pen.wave(96, 98, 88, 5, 11);
     pen.lines(96, 124, 88, [0.7], 20);
