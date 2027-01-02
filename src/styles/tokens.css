@@ -27,25 +27,18 @@
      ※要確認: 名前は仮。Figma 側を2層に整えるかは、あとで決める
      =================================================== */
   --color-bg: var(--color-kinari);                /* ページの背景 */
-  --color-surface: var(--color-amairo);           /* 色面（関わり方と進め方の背景など） */
+  --color-surface: var(--color-amairo);           /* 亜麻色の面（紙の絵など） */
   --color-accent: var(--color-asahanada);         /* 差し色（張った糸、絵の丸など）。この上に白い文字は載せない */
   --color-skin: var(--color-hadairo);             /* ファーストビューの絵の手と、場面2〜5の紙に使う肌色 */
   --color-highlight: var(--color-hanabairo);      /* ファーストビューの絵の三角と、場面2〜5の紙に使う黄色 */
   --color-paper: var(--color-white);              /* 場面2〜5の紙の地 */
   --color-text: var(--color-binroujizome);        /* 本文の文字 */
   --color-text-subtle: var(--color-nibiiro);      /* 補足の文字 */
-  /* カードの地。地の色（--color-bg）とは別に持つ。
-     浅縹の地のセクションの中でも、カードは生成り色のままにするため */
-  --color-card-bg: var(--color-kinari);
   --color-divider: var(--color-amairo);           /* カードの中などの区切り線 */
-  /* 写真やサムネイルがまだないところに置く、仮の枠の色
-     ※要確認: 写真・サムネイルができたら使わなくなる */
-  --color-placeholder: var(--color-nibiiro);
   /* キーボードで選んだときの外側の線。本文と同じ色にする
      （浅縹の線は、生成りの地でコントラスト比 2.05 しかなく、線の基準 3 に届かないため） */
   --color-focus: var(--color-binroujizome);
-  /* ボタンの地と文字。地の色（--color-bg）とは別に持つ。
-     浅縹・亜麻色の地でも、ボタンは檳榔子染の地に生成り色の文字のままにするため */
+  /* ボタンの地と文字。地の色（--color-bg）とは別に持つ。暗転の中で、ボタンだけ色を反転させるため */
   --color-button-bg: var(--color-binroujizome);
   --color-button-text: var(--color-kinari);
 
@@ -112,7 +105,7 @@
 }
 
 /*
-  地の色を切り替えるクラス（.theme-〇〇）
+  地の色を切り替えるクラス（いまは暗転の .theme-dark だけ）
 
   注意：CSS 変数の中の var() は、その変数を書いた要素（ここでは :root）で値が決まり、
   決まった値が子に引き継がれる。そのため「--color-focus: var(--color-text)」と書いても、
@@ -121,7 +114,7 @@
 */
 
 /*
-  暗転のセクション（淡間について・最後の CTA）
+  暗転のセクション（最後のご案内・フッター）
   このクラスをつけた要素の中だけ、semantic の指す先を入れ替える。
   部品の CSS は var(--color-text) などを使っているので、書き換えずに色が変わる。
   （これが primitive と semantic を分ける理由）
@@ -135,48 +128,6 @@
   /* ボタンは反転：生成り色の地に檳榔子染の文字 */
   --color-button-bg: var(--color-kinari);
   --color-button-text: var(--color-binroujizome);
-
-  background-color: var(--color-bg);
-  color: var(--color-text);
-}
-
-/*
-  浅縹の地のセクション（いまは使っていない。変わることは、糸をつなぐために生成りの地に変えた）
-  鈍色の文字は浅縹の上だと読みにくい（コントラスト比 2.27。基準は 4.5 以上）。
-  そのため、補足の文字も檳榔子染にする（Figma も同じ）。
-*/
-.theme-accent {
-  --color-bg: var(--color-asahanada);
-  --color-text-subtle: var(--color-binroujizome);
-
-  background-color: var(--color-bg);
-  color: var(--color-text);
-}
-
-/*
-  亜麻色の地のセクション（関わり方と進め方）
-  鈍色は亜麻色の上でも読みにくい（コントラスト比 2.91）ので、補足の文字を檳榔子染にする。
-*/
-.theme-surface {
-  --color-bg: var(--color-amairo);
-  --color-text-subtle: var(--color-binroujizome);
-
-  background-color: var(--color-bg);
-  color: var(--color-text);
-}
-
-/*
-  地を生成りに戻すクラス（色のついたセクションの中に置く、生成り色のカードなど）
-  亜麻色や浅縹のセクションの中では補足の文字が檳榔子染に切り替わっているので、
-  生成り色のカードの中では、ページの標準の値（鈍色など）に戻す。
-*/
-.theme-base {
-  --color-bg: var(--color-kinari);
-  --color-text: var(--color-binroujizome);
-  --color-text-subtle: var(--color-nibiiro);
-  --color-focus: var(--color-binroujizome);
-  --color-button-bg: var(--color-binroujizome);
-  --color-button-text: var(--color-kinari);
 
   background-color: var(--color-bg);
   color: var(--color-text);
@@ -254,7 +205,7 @@
 
   /* セクションの上下の余白。画面の幅で値が変わる */
   --section-space: 88px; /* 段階の外。Figma は 120px。広く見えたので詰めた */
-  --section-space-lg: 104px; /* 段階の外。Figma は 140px。最後の CTA など */
+  --section-space-lg: 104px; /* 段階の外。Figma は 140px。淡間について・つくったもの */
 }
 
 /* 狭い画面（1280px 未満）では、セクションの上下の余白を縮める。推定: ※要確認 */
@@ -275,11 +226,8 @@
 :root {
   --motion-duration-short: 200ms;  /* ボタン、FAQ の開閉 */
   --motion-duration-base: 600ms;   /* 文字やボックスがふわっと現れる */
-  --motion-duration-draw: 1600ms;  /* 手描きの線が描かれる */
   --motion-stagger: 120ms;         /* いくつかを順に出すときの間隔 */
   /* 共通の動き方。最初は速く、最後にゆっくり止まる（ease-out の仲間） */
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  /* 線を描くときの動き方。一定に近い速さで、ペンで描いているように見せる */
-  --motion-ease-draw: cubic-bezier(0.45, 0.05, 0.35, 1);
   --motion-distance: 16px;         /* 現れるときに動く距離 */
 }
