@@ -11,19 +11,41 @@
 // クリックや Enter／スペースキーで開閉する。開いているかどうかは、
 // ブラウザが読み上げソフトに自動で伝える。
 
+import { createPen } from './papers/pen';
+
 interface Props {
   question: string; // 質問の文
 }
 
 const { question } = Astro.props;
+
+// Safari は文節での折り返し（auto-phrase）に対応していないので、折り返してよいところを先に決めておく。
+// 推定: 文字の種類だけで見分ける簡単な決まり。ひらがなのあとに漢字かカタカナが来るところ、
+// 「、」のうしろ、漢字のすぐあとの「は・が・を」のうしろ。英語の文では、何も変わらない
+const phrases = question.split(
+  /(?<=[ぁ-ん、])(?=[一-龠ァ-ヶ])|(?<=[一-龠][はがを])(?=[ぁ-ん])/,
+);
+
+// 手描きの線と印。紙の絵と同じペンで、少しだけゆがませる（質問ごとに形が変わる）
+const seed = question.length + 40;
+const rule = createPen(seed);
+rule.line(0, 4, 760, 4, { width: 1.4 });
+const plus = createPen(seed + 7);
+plus.line(3, 12, 21, 12, { width: 1.8 });
+const bar = createPen(seed + 9);
+bar.line(12, 3, 12, 21, { width: 1.8 });
 ---
 
 <details class="faq-item">
   <summary class="faq-question">
+    <svg class="faq-rule" viewBox="0 0 760 8" preserveAspectRatio="none" aria-hidden="true" set:html={rule.done()} />
     {/* 見た目は 見出し/H3。summary の中は「ボタン」として扱われるので、h タグにはしない */}
-    <span class="text-h3">{question}</span>
+    <span class="text-h3">{phrases.map((phrase, i) => (i === 0 ? phrase : <Fragment><wbr />{phrase}</Fragment>))}</span>
     {/* 「＋」「－」の印は飾りなので読み上げない。印の文字は CSS で入れる */}
-    <span class="faq-icon text-h3" aria-hidden="true"></span>
+    <svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <g set:html={plus.done()} />
+      <g class="faq-bar" set:html={bar.done()} />
+    </svg>
   </summary>
   <div class="faq-answer">
     <slot />
@@ -34,7 +56,7 @@ const { question } = Astro.props;
   .faq-item {
     /* 上下の余白 28px と、上の 1px の線（Figma の値。最後の問の下には線がない） */
     padding-block: 28px; /* 段階の外（Figma の値） */
-    border-top: 1px solid var(--color-text);
+    position: relative;
   }
 
   .faq-question {
@@ -54,28 +76,66 @@ const { question } = Astro.props;
     display: none;
   }
 
-  .faq-icon {
-    color: var(--color-text-subtle);
+  /* 質問の上の、手描きの線。幅に合わせて伸びても、線の太さは変えない */
+  .faq-rule {
+    position: absolute;
+    left: 0;
+    top: -4px;
+    width: 100%;
+    height: 8px;
+    overflow: visible;
+    stroke: var(--color-text);
+    stroke-linecap: round;
   }
 
-  /* 閉じているときの印 */
-  .faq-icon::before {
-    content: '＋';
+  .faq-rule :global(path) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .faq-question .text-h3 {
+    word-break: auto-phrase; /* 「か？」だけが次の行に落ちないよう、文節で折り返す */
+  }
+
+  /* 文節での折り返しに対応していない Safari などでは、上で決めた <wbr> のところだけで折り返す */
+  @supports not (word-break: auto-phrase) {
+    .faq-question .text-h3 {
+      word-break: keep-all;
+      overflow-wrap: anywhere; /* とても狭い画面で、はみ出すときだけ途中で折り返す */
+      text-wrap: balance;
+    }
+  }
+
+  .faq-icon {
+    flex: 0 0 24px;
+    height: 24px;
+    stroke: var(--color-text);
+    stroke-linecap: round;
+  }
+
+  .faq-bar {
+    transform-origin: 12px 12px;
+    transition: transform var(--motion-duration-short) var(--motion-ease);
+  }
+
+  .faq-question:hover .faq-icon {
+    stroke: var(--color-accent);
   }
 
   /*
     開いているときの印。[open] は「open という属性がついているとき」の意味。
     <details> は開くと自動で open がつく。
-    ※要確認: 開いたときの印は Figma にない。仮の案
+    縦の線が倒れて「－」になる
   */
-  .faq-item[open] .faq-icon::before {
-    content: '－';
+  .faq-item[open] .faq-bar {
+    transform: rotate(90deg);
   }
 
   .faq-answer {
     /* 質問と回答の間は 10px（Figma: FAQ/Item の値） */
     margin-top: 10px; /* 段階の外（Figma の値） */
     color: var(--color-text-subtle);
+    max-width: 640px;
+    text-wrap: pretty;
   }
 
   /*

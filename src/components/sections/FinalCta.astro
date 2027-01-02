@@ -1,19 +1,34 @@
 ---
-// 8 最後の CTA（Figma: 23:187）
-// 檳榔子染の地（暗転）に、大きな一文・ボタン・メールの案内を中央にそろえて置く。
-// 見た目は 見出し/H1 だが、H1 はファーストビューだけと決めているので、タグは H2 にする。
+// 8 最後のご案内
+// 暗い地を1枚の大きな紙としてせり上げ、糸がボタンにつながって終わる。フッターも同じ紙の上に置く。
+// 手と糸の動きは scripts/thread-rest.ts にある。
+// H1 はファーストビューだけと決めているので、タグは H2 にする。
 import Button from '../Button.astro';
 import Lines from '../Lines.astro';
+import { frame, handFill } from '../../scripts/untangle';
 import { getText } from '../../i18n';
 
 const t = getText(Astro.currentLocale).finalCta;
+const pinch = frame(1.75).rightOutline; // ファーストビューの絵の、糸をつまんだ手
+const nail = 'M271 151C274 150 279 153 282 155';
 ---
 
-<section class="final-cta theme-dark" aria-labelledby="final-cta-heading">
+<section class="final-cta theme-dark" data-thread="cta" aria-labelledby="final-cta-heading">
+  <div class="final-sheet" data-thread="sheet" aria-hidden="true">
+    <svg viewBox="0 0 1440 20" preserveAspectRatio="none"><path d="M0 9C300 1 620 13 900 6C1100 1 1300 9 1440 4V20H0Z"></path></svg>
+  </div>
+  <svg class="final-hands" data-thread="final-hands" aria-hidden="true">
+    {['left', 'right'].map((side) => (
+      <g class="final-hand" data-final={side}>
+        <path class="skin" d={handFill(pinch)} />
+        <path class="hand-line" d={pinch} />
+        <path class="nail-line" d={nail} />
+      </g>
+    ))}
+  </svg>
   <div class="container final-cta-inner">
     <h2 class="text-h1" id="final-cta-heading"><Lines text={t.heading} /></h2>
-    {/* .theme-dark の中なので、ボタンは生成りの地に檳榔子染の文字に反転する（tokens.css） */}
-    <Button href="#">{t.cta}</Button>
+    <div class="final-button" data-thread="button"><Button href="#">{t.cta}</Button></div>
     <p class="text-small">
       {t.mail}<a href="mailto:k.oda@awainc.jp">k.oda@awainc.jp</a>
     </p>
@@ -23,12 +38,60 @@ const t = getText(Astro.currentLocale).finalCta;
 
 <style>
   .final-cta {
-    /* 上下 140px の余白（tokens.css の --section-space など） */
-    padding-block: var(--section-space-lg);
+    position: relative;
+    /* 地の色は、下の .final-sheet が塗る */
+    background: none;
+    min-height: 84svh;
+    display: grid;
+    align-items: center;
+    padding-block: 168px 112px;
   }
 
+  /* せり上がる暗い紙。糸より後ろ */
+  .final-sheet {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-bg);
+  }
+
+  /* 紙の上の端。少しだけゆがんだ線 */
+  .final-sheet svg {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 1px);
+    width: 100%;
+    height: 18px;
+    fill: var(--color-bg);
+  }
+
+  .final-hands {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    fill: none;
+    /* 手の線は、暗い地でも檳榔子染のまま */
+    stroke: var(--color-binroujizome);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 置き場所は JavaScript が決める。動かないときは、手を出さない */
+  .final-hand {
+    opacity: 0;
+  }
+
+  .skin { fill: var(--color-skin); stroke: none; }
+  .hand-line { stroke-width: 1.8; }
+  .nail-line { stroke-width: 1.1; }
+
   .final-cta-inner {
-    /* 中身を縦に並べ、左右の中央にそろえる。間は 32px */
+    position: relative;
+    z-index: 1;
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -36,4 +99,15 @@ const t = getText(Astro.currentLocale).finalCta;
     text-align: center;
   }
 
+  @media (max-width: 959px) {
+    .final-cta {
+      min-height: 76svh;
+      padding-block: 120px 56px;
+    }
+
+    /* 手の入る場所をあける */
+    .final-button {
+      margin-top: 172px;
+    }
+  }
 </style>

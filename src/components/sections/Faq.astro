@@ -12,7 +12,7 @@ import { getText } from '../../i18n';
 const t = getText(Astro.currentLocale).faq;
 ---
 
-<section class="faq" aria-labelledby="faq-heading">
+<section class="faq" data-thread="faq" aria-labelledby="faq-heading">
   <div class="container">
     <StickyColumns>
       <div class="faq-heading" slot="heading">
@@ -37,6 +37,18 @@ const t = getText(Astro.currentLocale).faq;
   .faq {
     /* 上下の余白（tokens.css の --section-space など） */
     padding-block: var(--section-space);
+    /* 下は、糸が暗い紙へ入っていくための間 */
+    padding-bottom: 176px;
+    position: relative;
+    z-index: 1; /* 糸より手前 */
+  }
+
+  @media (max-width: 959px) {
+    .faq {
+      /* 右の 28px は、糸が通る余白 */
+      padding-right: 28px;
+      padding-bottom: 136px;
+    }
   }
 
   .faq-heading {
