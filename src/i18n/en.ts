@@ -26,42 +26,41 @@ export const en: Text = {
 
   film: {
     problemsLabel: 'Problems',
-    problemsHeading: ['Do any of', 'these sound', 'familiar?'],
+    problemsHeading: [['Do any of'], ['these sound'], ['familiar?']],
     changesLabel: 'What changes',
-    changesHeading: ['With a system', 'in place,', 'things change.'],
+    changesHeading: [['With a system in place,', 'things change.']],
     items: [
       {
         word: 'Documents',
-        problem: 'Every one takes time, and the message still gets lost.',
-        result: 'Clear and consistent, whoever makes them.',
-        method: 'How: rules, templates',
+        problem: ['Every one takes time,', 'and the message', 'still gets lost.'],
+        result: ['Clear and consistent,', 'whoever makes them.'],
+        method: ['How: rules, templates'],
       },
       {
         word: 'Handoffs',
-        problem: 'Too much rework, and developers are left waiting for design.',
-        result: 'Everyone speaks the same language, and no one has to wait.',
-        method: 'How: components, guidelines, AI workflows',
+        problem: ['Too much rework, and', 'developers are left', 'waiting for design.'],
+        result: ['Everyone speaks the same language,', 'and no one has to wait.'],
+        method: ['How: components, guidelines, AI workflows'],
       },
       {
         word: 'Prototypes',
-        problem: 'It takes too long to make something you can test.',
-        result: 'Have an idea, and test it right away.',
-        method: 'How: AI workflows',
+        problem: ['It takes too long to make', 'something you can test.'],
+        result: ['Have an idea,', 'and test it right away.'],
+        method: ['How: AI workflows'],
       },
     ],
   },
 
   system: {
     label: 'Building the system',
-    heading: ['How we get there: a design system.'],
-    center: ['Your team’s', 'design system'],
+    heading: [['How we get there:'], ['a design system.']],
     nodes: [
-      { title: 'Rules', description: 'Shared agreements for quick decisions' },
-      { title: 'Figma templates', description: 'Everyone starts from the same base' },
-      { title: 'In-house guidelines', description: 'Share the thinking behind the design' },
-      { title: 'AI workflows', description: 'Try faster, fix faster' },
+      { title: 'Rules', description: ['Shared agreements', 'for quick decisions'] },
+      { title: 'Figma templates', description: ['Everyone starts from', 'the same base'] },
+      { title: 'In-house guidelines', description: ['Share the thinking', 'behind the design'] },
+      { title: 'AI workflows', description: ['Try faster,', 'fix faster'] },
     ],
-    note: 'We also take on UI, web and branding projects.',
+    note: ['We also take on UI, web', 'and branding projects.'],
   },
 
   plans: {

@@ -1,0 +1,255 @@
+// 場面2〜4の紙の「面」。トップの手描きの絵に合わせて描く。
+// 見た目は Figma「紙の絵｜トップの手描きに合わせる3案」の C（文字なし、絵だけ）。
+// トップの絵の □ ○ △ を紙の中にも使い、場面をつなぐ。文字がないので、日本語と英語で同じ絵を使える。
+// 紙の大きさと置き場所は、合意済みの試作のまま（位置は scripts/paper-layout.ts）。
+import { createPen, type Color, type Pen } from './pen';
+
+interface Face {
+  w: number;
+  h: number;
+  svg: string; // <svg> の中身
+}
+
+interface PaperOptions {
+  color?: Color; // 紙の地の色
+  radius?: number; // 角の丸み（スマホの形の紙）
+  fold?: number; // 右上の角を折る大きさ
+}
+
+/* 紙を1枚描く。先に地を塗り、中身を描き、最後にふちの線を重ねる */
+function paper(w: number, h: number, seed: number, draw: (pen: Pen) => void, options: PaperOptions = {}): Face {
+  const { color = 'paper', radius, fold } = options;
+  const pen = createPen(seed);
+  if (fold) {
+    const cut = w - fold;
+    const outline = `M1 1H${cut}L${w - 1} ${fold}V${h - 1}H1Z`;
+    pen.path(outline, { fill: color, width: 2.8 });
+    draw(pen);
+    pen.path(`M${cut} 1L${cut + 2} ${fold - 1}L${w - 1} ${fold}Z`, { fill: 'base', width: 2.4 });
+    return { w, h, svg: pen.done() };
+  }
+  pen.rect(1, 1, w - 2, h - 2, { fill: color, width: 0, radius });
+  draw(pen);
+  /* 同じ seed のペンで描くと、塗りと同じゆがみのふちになる */
+  const outline = createPen(seed);
+  outline.rect(1, 1, w - 2, h - 2, { width: 2.8, radius });
+  return { w, h, svg: pen.done() + outline.done() };
+}
+
+const ALL_COLORS: Color[] = ['surface', 'accent', 'yellow', 'skin'];
+
+/* そろった資料は、色と形（○ □ △）だけが違う同じ型 */
+const sheet = (seed: number, color: Color, mark: (pen: Pen) => void) =>
+  paper(340, 230, seed, (pen) => {
+    pen.band(2, 2, 111, 226, color, 'right');
+    mark(pen);
+    pen.wave(138, 52, 100, 6, 13);
+    pen.lines(138, 98, 172, [1, 0.92, 0.97, 0.6], 22);
+  });
+
+/* チェックの印 */
+const check = (pen: Pen, x: number, y: number, size = 1) =>
+  pen.path(`M${x} ${y}L${x + 6 * size} ${y + 7 * size}L${x + 17 * size} ${y - 8 * size}`, { width: 2.8 });
+
+export const FACES = {
+  /* ===== 散らかった紙（置き方も余白も、わざとばらばら） ===== */
+  messyProposal: paper(360, 240, 3, (pen) => {
+    pen.band(2, 2, 356, 61, 'surface', 'bottom');
+    pen.wave(142, 28, 77, 5.3, 10);
+    pen.lines(20, 86, 320, [1, 0.96, 1, 0.55], 22);
+    pen.rect(20, 178, 90, 44, { fill: 'yellow' });
+    pen.rect(126, 170, 118, 56, { fill: 'skin' });
+    pen.line(262, 216, 330, 214, { width: 1.8 });
+  }),
+  messyCompany: paper(
+    340,
+    230,
+    5,
+    (pen) => {
+      /* 会社の建物 */
+      pen.rect(28, 70, 72, 118, { fill: 'paper', width: 2.4 });
+      for (const y of [90, 118]) for (const x of [44, 70]) pen.rect(x, y, 14, 14, { width: 1.8 });
+      pen.rect(54, 154, 20, 34, { fill: 'accent', width: 2 });
+      pen.rect(100, 112, 56, 76, { fill: 'surface', width: 2.4 });
+      pen.line(18, 188, 172, 189, { width: 2.4 });
+      pen.wave(196, 52, 110, 6, 13);
+      pen.lines(198, 92, 112, [1, 0.7, 0.9], 22);
+    },
+    { color: 'skin' },
+  ),
+  messyFile: paper(
+    240,
+    320,
+    7,
+    (pen) => {
+      pen.wave(20, 30, 130, 5, 12, 2.6);
+      pen.lines(20, 62, 200, [0.84, 0.95, 1], 18);
+      pen.rect(20, 126, 128, 82, { fill: 'accent' });
+      pen.triangle(66, 178, 24, { fill: 'yellow' });
+      pen.circle(118, 152, 11, { fill: 'paper' });
+      pen.lines(162, 134, 58, [1, 0.8, 1, 0.7, 0.9], 17);
+      pen.lines(20, 232, 200, [1, 0.9, 1, 0.45], 20);
+    },
+    { fold: 34 },
+  ),
+  messyScreen: paper(400, 280, 9, (pen) => {
+    pen.rect(40, 38, 200, 204, { fill: 'base', width: 2.4 });
+    /* 写真の場所（×） */
+    pen.rect(56, 56, 168, 70, { fill: 'surface' });
+    pen.line(58, 58, 222, 124, { width: 1.6 });
+    pen.line(222, 58, 58, 124, { width: 1.6 });
+    pen.lines(56, 146, 168, [1, 0.8], 16);
+    pen.rect(56, 186, 84, 32, { radius: 15, fill: 'yellow' });
+    /* 寸法の線と「？」 */
+    pen.line(262, 58, 262, 126);
+    pen.line(254, 58, 270, 57);
+    pen.line(254, 126, 270, 127);
+    pen.path('M286 82C288 72 304 72 304 84C304 92 295 92 295 102', { width: 2.8 });
+    pen.circle(295, 112, 1, { width: 3 });
+    /* ボタンの先が、どうなるか決まっていない */
+    pen.path('M142 203C180 214 214 196 250 200M240 191C244 195 248 198 251 200C247 203 243 207 241 210');
+    pen.curl(266, 206, 40, 8, 3, 2);
+  }),
+  messyDraft: paper(
+    210,
+    380,
+    11,
+    (pen) => {
+      const dashed = { width: 2, dash: '7 7' };
+      pen.rect(18, 40, 174, 110, dashed);
+      pen.triangle(84, 122, 24, { fill: 'yellow' });
+      pen.circle(138, 80, 12, { fill: 'accent' });
+      pen.line(20, 176, 136, 175, { width: 3.2 });
+      pen.rect(18, 196, 174, 50, dashed);
+      pen.rect(18, 258, 174, 50, dashed);
+      pen.curl(40, 346, 70, 7, 4);
+      pen.line(90, 18, 120, 18, { width: 2.6 });
+    },
+    { radius: 22 },
+  ),
+  /* ふせん：どれが最新？ */
+  noteLatest: paper(
+    170,
+    160,
+    13,
+    (pen) => {
+      pen.path('M62 58C62 34 108 32 108 62C108 82 85 80 85 104', { width: 4 });
+      pen.circle(85.3, 122.5, 2, { width: 4 });
+    },
+    { color: 'yellow' },
+  ),
+  /* ふせん：色が違う */
+  noteColor: paper(
+    170,
+    150,
+    15,
+    (pen) => {
+      pen.circle(40, 74, 21, { fill: 'surface', width: 2.4 });
+      pen.circle(130, 74, 21, { fill: 'skin', width: 2.4 });
+      pen.path('M73 68L97 67M73 80L97 81M92 54L78 94', { width: 2.8 });
+    },
+    { color: 'accent' },
+  ),
+
+  /* ===== そろった紙 ===== */
+  proposal: sheet(21, 'accent', (pen) => pen.circle(57, 116, 27, { fill: 'paper', width: 2.4 })),
+  company: sheet(23, 'surface', (pen) => pen.rect(32, 90, 48, 48, { fill: 'paper', width: 2.4 })),
+  plan: sheet(31, 'yellow', (pen) => pen.triangle(57, 118, 27, { fill: 'paper', width: 2.4 })),
+  parts: paper(360, 300, 25, (pen) => {
+    pen.band(2, 2, 356, 35, 'base', 'bottom');
+    pen.circle(18, 19, 5, { fill: 'surface', width: 1.8 });
+    pen.circle(34, 19, 5, { fill: 'yellow', width: 1.8 });
+    pen.circle(50, 19, 5, { fill: 'accent', width: 1.8 });
+    pen.rect(18, 56, 150, 82, { fill: 'surface', radius: 6 });
+    pen.line(18, 156, 90, 156, { width: 1.8 });
+    pen.rect(192, 56, 150, 44, { fill: 'yellow', radius: 20 });
+    pen.line(232, 78, 302, 78, { width: 2.6 });
+    pen.line(192, 120, 270, 120, { width: 1.8 });
+    pen.line(18, 186, 342, 187, { width: 1.8 });
+    ALL_COLORS.forEach((color, i) => pen.circle(36 + i * 42, 236, 16, { fill: color }));
+    /* 余白の段階 */
+    pen.rect(210, 220, 9, 32, { fill: 'accent', width: 1.8 });
+    pen.rect(232, 220, 18, 32, { fill: 'accent', width: 1.8 });
+    pen.rect(262, 220, 32, 32, { fill: 'accent', width: 1.8 });
+  }),
+  /* 「試作の下書き」の破線が、できあがった画面になる */
+  prototype: paper(
+    210,
+    380,
+    33,
+    (pen) => {
+      pen.path('M3 24Q3 3 24 3H186Q207 3 207 24V150H3Z', { fill: 'accent', width: 0 });
+      pen.line(3, 150, 207, 150);
+      pen.line(90, 18, 120, 18, { width: 2.6 });
+      pen.triangle(88, 112, 30, { fill: 'yellow', width: 2.4 });
+      pen.circle(146, 66, 14, { fill: 'paper', width: 2.4 });
+      pen.line(20, 178, 136, 177, { width: 3.2 });
+      pen.lines(20, 204, 170, [1, 0.9, 0.6], 20);
+      pen.line(20, 268, 190, 269, { width: 1.8 });
+      pen.lines(20, 290, 170, [0.8], 20);
+      pen.rect(20, 312, 170, 44, { fill: 'yellow', radius: 20 });
+      pen.line(70, 334, 140, 334, { width: 2.6 });
+    },
+    { radius: 22 },
+  ),
+
+  /* ===== 道具 ===== */
+  /* ルール：書体、色、ものさし */
+  rules: paper(320, 400, 27, (pen) => {
+    pen.path('M34 142L74 40L114 142M50 106L98 105', { width: 4 });
+    pen.path(
+      'M160 142L186 76L212 142M170 118L202 118M262 104C240 92 228 112 234 128C242 146 262 138 264 118M264 98C262 118 262 132 270 142',
+      { width: 3 },
+    );
+    ALL_COLORS.forEach((color, i) => pen.rect(28 + i * 68, 206, 58, 82, { fill: color }));
+    pen.rect(28, 326, 264, 40, { fill: 'paper' });
+    for (let i = 1; i < 16; i++) {
+      pen.line(28 + i * 16.5, 327, 28 + i * 16.5, i % 4 ? 338 : 348, { width: 1.6 });
+    }
+  }),
+  /* Figmaテンプレート：同じ型の表紙 */
+  template: paper(460, 280, 29, (pen) => {
+    pen.band(310, 2, 148, 276, 'surface', 'left');
+    pen.triangle(384, 140, 38, { fill: 'yellow', width: 2.6 });
+    pen.wave(34, 70, 170, 9, 20, 3);
+    pen.wave(34, 118, 120, 9, 20, 3);
+    pen.lines(34, 172, 230, [1, 0.92, 0.6], 24);
+  }),
+  /* 社内ガイドライン：左は言葉づかい（吹き出し）、右は守ること */
+  guide: paper(500, 320, 35, (pen) => {
+    pen.band(2, 2, 248, 316, 'skin', 'right');
+    pen.path('M76 84C74 72 82 68 92 68L188 67C198 67 203 73 203 82L204 138C204 148 198 153 188 153L128 153L104 176L106 153L92 153C81 153 76 148 76 138Z', { fill: 'paper', width: 2.6 });
+    pen.wave(96, 98, 88, 5, 11);
+    pen.lines(96, 124, 88, [0.7], 20);
+    pen.wave(76, 224, 120, 7, 15, 3);
+    pen.lines(76, 256, 120, [0.8], 20);
+    [62, 148, 234].forEach((y, i) => {
+      pen.circle(294, y, 15, { fill: (['accent', 'yellow', 'surface'] as const)[i] });
+      check(pen, 287, y, 0.8);
+      pen.line(326, y - 8, 326 + [110, 84, 130][i], y - 8, { width: 3 });
+      pen.lines(326, y + 14, 140, [1, 0.7], 18);
+    });
+  }),
+  /* AI制作フロー：頼むと3案が出て、1つを選ぶ */
+  flow: paper(480, 300, 37, (pen) => {
+    pen.rect(28, 26, 424, 50, { fill: 'base', radius: 22 });
+    pen.wave(54, 52, 190, 4.5, 11, 2.4);
+    pen.circle(426, 51, 15, { fill: 'yellow' });
+    pen.path('M426 59L426 43M419 50L426 43L433 50', { width: 2.2 });
+    const colors = ['accent', 'surface', 'yellow'] as const;
+    colors.forEach((color, i) => {
+      const x = 28 + i * 146;
+      const picked = i === 1; // まん中の案を選んだところ
+      pen.rect(x, 100, 132, 150, { fill: 'paper', width: picked ? 4 : 1.8 });
+      pen.rect(x + 11, 111, 110, 72, { fill: color, width: 1.8 });
+      pen.lines(x + 12, 204, 106, [0.95, 0.6], 20);
+    });
+    pen.circle(83, 147, 18, { fill: 'paper' });
+    pen.rect(213, 131, 32, 32, { fill: 'paper' });
+    pen.triangle(375, 149, 19, { fill: 'paper' });
+    pen.circle(302, 250, 17, { fill: 'accent', width: 2.4 });
+    check(pen, 294, 250, 0.9);
+  }),
+} satisfies Record<string, Face>;
+
+export type FaceName = keyof typeof FACES;

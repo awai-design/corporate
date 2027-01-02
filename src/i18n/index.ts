@@ -26,8 +26,8 @@ export const getText = (locale: string | undefined) => texts[toLocale(locale)];
 function checkSameShape(a: unknown, b: unknown, path: string) {
   if (typeof a !== typeof b) throw new Error(`英語の文章が日本語とそろっていません: ${path}`);
   if (typeof a !== 'object' || a === null || b === null) return;
-  /* 改行の位置は言語ごとに違ってよいので、見出しなどの行の配列は数を比べない */
-  const lines = /\.(heading|problemsHeading|changesHeading|center|review)$/.test(path);
+  /* 改行の位置は言語ごとに違ってよいので、見出しや説明の行の配列は数を比べない */
+  const lines = /\.(heading|problemsHeading|changesHeading|problem|result|method|description|note|review)$/.test(path);
   if (lines) return;
   const left = a as Record<string, unknown>;
   const right = b as Record<string, unknown>;

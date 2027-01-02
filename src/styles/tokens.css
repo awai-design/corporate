@@ -18,6 +18,7 @@
   --color-hanabairo: #fbd26b;    /* 花葉色（Figma: illust/花葉色） */
   --color-hadairo: #fce2c4;      /* 肌色（Figma: illust/肌色） */
   --color-binroujizome: #433d3c; /* 檳榔子染（Figma: text/檳榔子染） */
+  --color-white: #ffffff;       /* 白。紙の地だけに使う */
   --color-nibiiro: #727171;      /* 鈍色（Figma: text/鈍色） */
 
   /* ===================================================
@@ -27,9 +28,10 @@
      =================================================== */
   --color-bg: var(--color-kinari);                /* ページの背景 */
   --color-surface: var(--color-amairo);           /* 色面（関わり方と進め方の背景など） */
-  --color-accent: var(--color-asahanada);         /* 差し色（糸が描く丸の中など）。この上に白い文字は載せない */
-  --color-skin: var(--color-hadairo);             /* ファーストビューの絵の手だけに使う肌色 */
-  --color-highlight: var(--color-hanabairo);      /* ファーストビューの絵の三角だけに使う黄色 */
+  --color-accent: var(--color-asahanada);         /* 差し色（張った糸、絵の丸など）。この上に白い文字は載せない */
+  --color-skin: var(--color-hadairo);             /* ファーストビューの絵の手と、場面2〜4の紙に使う肌色 */
+  --color-highlight: var(--color-hanabairo);      /* ファーストビューの絵の三角と、場面2〜4の紙に使う黄色 */
+  --color-paper: var(--color-white);              /* 場面2〜4の紙の地 */
   --color-text: var(--color-binroujizome);        /* 本文の文字 */
   --color-text-subtle: var(--color-nibiiro);      /* 補足の文字 */
   /* カードの地。地の色（--color-bg）とは別に持つ。

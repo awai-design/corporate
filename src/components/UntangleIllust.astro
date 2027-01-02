@@ -80,7 +80,7 @@ const strandWidths = [2.2, 1.9, 1.8];
     let state: 'waiting' | 'playing' | 'done' = 'waiting';
     let rate = 1; // 再生の速さ
 
-    /* 絵を最後にして、終わりの合図を出す。合図を受けて、三角から糸が伸びる（scripts/thread-scroll.ts） */
+    /* 絵を最後にして、終わりの合図を出す。合図を受けて、三角から糸が伸びる（scripts/paper-scroll.ts） */
     const finish = () => {
       if (state === 'done') return;
       state = 'done';

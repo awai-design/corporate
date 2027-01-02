@@ -12,7 +12,7 @@ const t = getText(Astro.currentLocale).firstView;
 ---
 
 <section class="first-view" data-thread="fv" aria-labelledby="first-view-heading">
-  {/* 絵の三角から画面の下へ伸びる糸（飾り）。形は scripts/thread-scroll.ts が書く */}
+  {/* 絵の三角から画面の下へ伸びる糸（飾り）。形は scripts/paper-scroll.ts が書く */}
   <svg class="thread-layer" aria-hidden="true">
     <path data-thread="thread-fv" class="thread-draw" pathLength="1"></path>
   </svg>
@@ -45,8 +45,8 @@ const t = getText(Astro.currentLocale).firstView;
 <style>
   .first-view {
     /* 上下の余白（tokens.css の --section-space など） */
-    /* 下の 180px は、糸が次の通り道（困りごとの見出しと3語の間）へ移るための余白 */
-    padding-block: var(--space-40) 180px;
+    /* 下の 260px は、糸が次の通り道（困りごとの紙の後ろ）へ移るための余白（試作の値） */
+    padding-block: var(--space-40) 260px;
     /* 糸を重ねるときの基準 */
     position: relative;
   }

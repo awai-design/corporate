@@ -1,0 +1,19 @@
+---
+// 場面2〜4の文字。広い画面とスマホで改行の位置が違うので、行を <span> に分けて CSS で切り替える。
+//   見出し（heading）：広い画面は外側の配列ごと、スマホは内側の配列ごとに改行
+//   説明　　　　　　　：広い画面だけ、配列ごとに改行。スマホでは自然に折り返す
+// 英語は、行の間に半角の空白を入れて、単語がくっつかないようにする。
+interface Props {
+  text: (string | string[])[];
+  heading?: boolean;
+}
+
+const { text, heading = false } = Astro.props;
+const space = Astro.currentLocale === 'en' ? ' ' : '';
+---
+
+{text.map((line, i) => (
+  <Fragment>{i > 0 && space}<span class="film-line">{[line].flat().map((part, j) => (
+    <Fragment>{j > 0 && space}<span class:list={{ 'film-part': heading }}>{part}</span></Fragment>
+  ))}</span></Fragment>
+))}

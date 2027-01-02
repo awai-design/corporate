@@ -1,0 +1,51 @@
+---
+// 紙を1枚書き出す。1枚の紙は、場面ごとの「面」を何枚か持ち、裏返しながら入れ替わる。
+// 位置と傾きは scripts/paper-scroll.ts が動かす。中心が (0, 0) に来るように、面をずらして置く。
+// 絵は飾りなので、置く側で aria-hidden をつけて読み上げない。
+// 使い方：<PaperCard faces={['messyProposal', 'proposal', 'template']} />
+import { FACES, type FaceName } from './faces';
+
+interface Props {
+  faces: readonly FaceName[];
+}
+
+const faces = Astro.props.faces.map((name) => FACES[name]);
+---
+
+<div class="paper-card" data-paper>
+  {faces.map(({ w, h, svg }, i) => (
+    <div class="paper-face" hidden={i > 0} style={`width:${w}px;height:${h}px;margin:${-h / 2}px 0 0 ${-w / 2}px`}>
+      <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} set:html={svg} />
+    </div>
+  ))}
+</div>
+
+<style>
+  .paper-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .paper-face {
+    position: absolute;
+    left: 0;
+    top: 0;
+  }
+
+  .paper-face[hidden] {
+    display: none;
+  }
+
+  .paper-face svg {
+    display: block;
+    /* ふちの線が少しはみ出しても、切れないようにする */
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-text);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
