@@ -12,8 +12,15 @@ export const en: Text = {
   header: {
     logo: 'Awai',
     menuLabel: 'Main menu',
-    nav: ['Services & Pricing', 'New here?', 'About', 'Contact'],
+    nav: [
+      { label: 'Services & Pricing', note: 'Plans and what you keep' },
+      { label: 'New here?', note: 'How it works, costs, FAQ' },
+      { label: 'About', note: 'Our name and who runs Awai' },
+    ],
+    contact: 'Contact',
+    contactOther: 'Other inquiries',
     cta: 'Talk to us for free',
+    ctaNote: '30 min online',
     menuOpen: 'Menu',
     menuClose: 'Close',
     languageLabel: 'Language',
