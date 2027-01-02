@@ -1,14 +1,21 @@
 ---
 // 0 ヘッダー（Figma: 22:85）
-// 左にロゴ、右にナビとボタン。背景は生成り（ページの背景のまま）。
+// 広い画面：左にロゴ、右にナビとボタンと言語の切り替え。背景は生成り（ページの背景のまま）。
+// 狭い画面：ロゴと「メニュー」ボタンだけを1行に置き、残りはボタンで開く全画面のメニューに入れる。
+//   見た目は「スマホメニューのデザイン案」の A（絵と一言つきの目次）。2027-01-02 に決めた
+//   メニューの開閉は HTML の popover を使う。Esc キーや、メニューの外を押しても閉じる。
+//   同じ中身を2つ書かずに、広い画面ではメニューの箱をそのまま横に並べて見せる
 // ※要確認: スクロールしても画面の上に固定するかは未定。いまは固定しない
 import Button from '../Button.astro';
-
 import LanguageSwitch from '../LanguageSwitch.astro';
+import MenuArt from '../MenuArt.astro';
 import { getText, languages, toLocale } from '../../i18n';
 
 const t = getText(Astro.currentLocale).header;
 const home = languages[toLocale(Astro.currentLocale)].home;
+
+// 項目に添える絵。順番は t.nav と同じ。項目を足すときは、ここにも1つ足す
+const arts = ['report', 'memo', 'hand'] as const;
 ---
 
 {/* <header> はページの頭の部分を表すタグ。<main> の外に置く */}
@@ -21,29 +28,90 @@ const home = languages[toLocale(Astro.currentLocale)].home;
     */}
     <a class="logo text-h3" href={home}>{t.logo}</a>
 
-    {/* aria-label で、読み上げソフトに「メインメニュー」と伝える。ほかのページは今回は作らないので、リンク先は # のまま */}
-    <nav class="nav" aria-label={t.menuLabel}>
-      {/* 項目が並ぶものは、<ul>（順番のないリスト）で書くのが基本 */}
-      <ul class="nav-list">
-        {t.nav.map((label) => (
-          <li>
-            <a class="nav-link text-label" href="#">{label}</a>
-          </li>
-        ))}
-      </ul>
-      <Button href="#">{t.cta}</Button>
-    </nav>
+    <button class="menu-button menu-open text-label" type="button" popovertarget="site-menu">
+      {t.menuOpen}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5C9 8 15 8.8 21 8.3M3 16C9 16.4 15 15.6 21 16.1"></path></svg>
+    </button>
 
-    <LanguageSwitch />
+    <div class="menu" id="site-menu" popover>
+      {/* メニューの1行目。開く前と同じ位置にロゴとボタンが来るようにする。ロゴは見た目だけ */}
+      <div class="menu-head">
+        <span class="logo text-h3" aria-hidden="true">{t.logo}</span>
+        <button class="menu-button text-label" type="button" popovertarget="site-menu" popovertargetaction="hide">
+          {t.menuClose}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5C10 10.2 14 13.8 18.5 18.5M18.5 5.5C14 9.8 10 14.2 5.5 18.5"></path></svg>
+        </button>
+      </div>
+
+      {/* aria-label で、読み上げソフトに「メインメニュー」と伝える。ほかのページは今回は作らないので、リンク先は # のまま */}
+      <nav class="nav" aria-label={t.menuLabel}>
+        {/* 項目が並ぶものは、<ul>（順番のないリスト）で書くのが基本 */}
+        <ul class="nav-list">
+          {t.nav.map(({ label, note }, i) => (
+            <li class="nav-item" style={`--i:${i}`}>
+              <a class="nav-link text-label" href="#">
+                <span class="nav-text">
+                  <span class="nav-label">{label}</span>
+                  {/* 一言・絵・手描きの区切り線は、スマホのメニューだけに出る */}
+                  <span class="nav-note menu-only">{note}</span>
+                </span>
+                <span class="nav-art menu-only"><MenuArt name={arts[i]} /></span>
+              </a>
+              <svg class="nav-rule menu-only" viewBox="0 0 342 4" preserveAspectRatio="none" aria-hidden="true">
+                <path d={i % 2 ? 'M1 1.6C80 3 170 .8 341 2.4' : 'M1 2.6C80 1 170 3.2 341 1.6'}></path>
+              </svg>
+            </li>
+          ))}
+          <li class="nav-contact">
+            <a class="nav-link text-label" href="#">{t.contact}</a>
+          </li>
+        </ul>
+        <Button href="#">
+          {t.cta}
+          <span class="cta-note menu-only">
+            {t.ctaNote}
+            <svg viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6.4C8 5.6 15 6.6 22 6M17 1.6C19 3.4 20.6 4.9 22.4 6C20.6 7.2 19 8.8 17.2 10.6"></path></svg>
+          </span>
+        </Button>
+        <a class="nav-other text-label menu-only" href="#">{t.contactOther}</a>
+      </nav>
+
+      <LanguageSwitch />
+    </div>
   </div>
 </header>
 
+<script>
+  /*
+    メニューの開閉そのものは HTML だけで動く。ここでは、開いたまま残ると困る3つの場合だけ閉じる。
+    ・中のリンクを押したとき（同じページの中へ移動するリンクだと、メニューが残って行き先を隠すため）
+    ・Tab キーで、メニューの外へ出たとき（選んでいる場所がメニューの後ろに隠れるため）
+    ・画面が広くなって、横並びのナビに切り替わったとき（タブレットを横向きにしたときなど）
+  */
+  const menu = document.getElementById('site-menu');
+  if (menu && 'popover' in menu) {
+    const close = () => {
+      if (menu.matches(':popover-open')) menu.hidePopover();
+    };
+    menu.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) close();
+    });
+    menu.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Element | null;
+      /* 「メニュー」ボタンへ移ったときは、ボタン側の開閉にまかせる */
+      if (next && !menu.contains(next) && !next.matches('.menu-open')) close();
+    });
+    matchMedia('(min-width: 1280px)').addEventListener('change', close);
+  }
+</script>
+
 <style>
   .header-inner {
-    /* ロゴを左端、ナビと言語の切り替えを右端に置く */
+    /* ロゴを左端、そのほかを右端に置く */
     display: flex;
     gap: var(--space-24);
     align-items: center;
+    justify-content: space-between;
     /* 上下の余白（tokens.css の --section-space など） */
     padding-block: var(--space-24);
   }
@@ -53,9 +121,22 @@ const home = languages[toLocale(Astro.currentLocale)].home;
     text-decoration: none;
   }
 
+  /* 広い画面：popover の初めの見た目（隠れる・枠・中央寄せ）を消して、ふつうの箱として横に並べる */
+  .menu {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
+  }
+
   .nav {
-    /* 左の余白を自動にして、右端に寄せる */
-    margin-left: auto;
     /* リストとボタンを横に並べる。間は 32px（Figma の値） */
     display: flex;
     align-items: center;
@@ -79,35 +160,306 @@ const home = languages[toLocale(Astro.currentLocale)].home;
     text-underline-offset: 4px;
   }
 
+  .menu-button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    /* 指で押しやすい高さ（44px）にする。右の余白ぶん外へずらし、印の右端を本文の右端とそろえる */
+    min-height: 44px;
+    margin-right: calc(var(--space-8) * -1);
+    padding: 0 var(--space-8);
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .menu-button svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  /* 広い画面では使わない（.menu-button の display より後ろに書いて、こちらを効かせる） */
+  .menu-open,
+  .menu-head,
+  .menu-only {
+    display: none;
+  }
+
   /*
-    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
-    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
-    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+    狭い画面（1280px 未満：タブレット・スマホ）。メニューが1行に入らないので、ボタンで開く形にする。
+    推定: Figma にスマホ版がないので仮の案。※要確認
   */
   @media (max-width: 1279px) {
-    /* ロゴと言語の切り替えを1行目、メニューを2行目に回す */
     .header-inner {
-      flex-wrap: wrap;
+      padding-block: var(--space-16);
+    }
+
+    .menu-open {
+      display: flex;
+    }
+
+    /* 画面いっぱいに開く1枚の紙 */
+    .menu {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      max-width: none;
+      /* dvh は、スマホのアドレスバーの出入りに合わせて変わる画面の高さ */
+      height: 100dvh;
+      max-height: none;
+      /* 上と左右はヘッダーと同じ余白にして、開く前と同じ位置にロゴとボタンを置く（左右の計算は .container と同じ） */
+      padding: var(--space-16) clamp(var(--space-24), 5vw, var(--space-40)) var(--space-24);
+      background: var(--color-bg);
+      color: var(--color-text);
+      /* 横向きのスマホなど、中身が入りきらないときはメニューの中だけをスクロールする */
+      overflow-y: auto;
+      /* 上の行（ロゴと閉じる）と、残りの2段。タブレットで間が空きすぎないよう、残りは 760px で止める */
+      display: grid;
+      grid-template-rows: auto minmax(auto, 760px);
+      align-items: stretch;
+      align-content: start;
+      gap: var(--space-8);
+    }
+
+    .menu:not(:popover-open) {
+      display: none;
+    }
+
+    .menu-head {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-      row-gap: var(--space-16);
+    }
+
+    /*
+      ナビと言語の切り替えを同じ段に重ねて置き、言語だけを右下に寄せる。
+      「そのほかのお問い合わせ」と言語が、いちばん下の行に左右に並ぶ。
+      タブレットでは絵と文字が離れすぎないよう、幅を 560px までにして中央に置く
+    */
+    .nav,
+    .menu :global(.language) {
+      grid-area: 2 / 1;
+      width: 100%;
+      max-width: 560px;
+      margin-inline: auto;
     }
 
     .nav {
-      /* メニューとボタンを、ロゴの下に横幅いっぱいで縦に並べる */
-      width: 100%;
-      order: 1; /* 言語の切り替えより後ろ（2行目）に置く */
-      margin-left: 0;
       flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-16);
+      align-items: stretch;
+      gap: 0;
     }
 
+    .menu :global(.language) {
+      width: auto;
+      margin-right: max(0px, calc((100% - 560px) / 2));
+      margin-bottom: 3px; /* 左の「そのほかのお問い合わせ」と、文字の高さをそろえる */
+      align-self: end;
+      justify-self: end;
+    }
+
+    /* 項目。残りの高さを3つで分け合う。高い画面では 146px で止め、低い画面では 96px まで縮む */
     .nav-list {
-      /* 入りきらないメニューは横スクロールさせる（JavaScript のメニュー開閉は使わない） */
+      flex: 1;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .nav-item {
+      flex: 1 0 96px;
+      max-height: 146px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 「お問い合わせ」は、相談ボタンの下の「そのほかのお問い合わせ」に置き換える */
+    .nav-contact {
+      display: none;
+    }
+
+    .nav-link {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-16);
+      min-height: 0;
+    }
+
+    .nav-link:hover {
+      text-decoration: none;
+    }
+
+    .nav-text {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .nav-label {
+      font-family: var(--font-heading);
+      /* 段階の外（デザイン案の値）。幅 388px 未満のスマホでは、1行におさまるよう画面の幅に合わせて縮める */
+      font-size: min(26px, 6.7vw);
+      font-weight: var(--text-h3-weight);
+      line-height: 1.5;
+      letter-spacing: var(--text-h3-letter-spacing);
+    }
+
+    /* 英語は「Services & Pricing」が長いので、ひとまわり小さくして1行におさめる */
+    .nav-label:lang(en) {
+      font-size: min(23px, 5.9vw);
+    }
+
+    .nav-note {
+      display: block;
+      color: var(--color-text-subtle);
+      font-weight: var(--text-body-weight);
+      letter-spacing: var(--text-body-letter-spacing);
+      /* 幅の狭いスマホで折り返すとき、最後の1文字だけが落ちないよう、文節で折り返す */
+      word-break: auto-phrase;
+      text-wrap: balance;
+    }
+
+    /* 絵の枠。高さは項目の高さに合わせて伸び縮みする */
+    .nav-art {
+      display: block;
+      flex: none;
+      width: min(104px, 25vw);
+      height: calc(100% - var(--space-24));
+      max-height: 104px;
+    }
+
+    .nav-rule {
+      display: block;
+      flex: none;
       width: 100%;
-      overflow-x: auto;
-      gap: var(--space-24);
+      height: 4px;
+      fill: none;
+      stroke: var(--color-divider);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+    }
+
+    .nav-rule path {
+      /* 横に伸ばしても、線の太さは変えない */
+      vector-effect: non-scaling-stroke;
+    }
+
+    /* 相談ボタン。このメニューの主役なので、横幅いっぱいに置く */
+    .nav :global(.button) {
+      justify-content: space-between;
+      min-height: 64px;
+      margin-top: var(--space-24);
+      padding: var(--space-8) 28px; /* 段階の外（デザイン案の値） */
+      font-size: var(--text-body-size);
       white-space: nowrap;
+    }
+
+    .cta-note {
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+      font-size: 13px; /* 段階の外（デザイン案の値） */
+      font-weight: var(--text-body-weight);
+    }
+
+    .cta-note svg {
+      width: 24px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* 幅の狭いスマホ（iPhone SE の初代など）では、矢印を省いて1行におさめ、言語の切り替えは次の行に置く */
+    @media (max-width: 359px) {
+      .nav :global(.button) {
+        padding-inline: 20px; /* 段階の外 */
+        /* 英語だと2つの文字がくっつくので、少し小さくして間をあける */
+        gap: var(--space-8);
+        font-size: var(--text-small-size);
+      }
+
+      .cta-note svg {
+        display: none;
+      }
+
+      /* いちばん下の行に2つは並ばないので、言語の切り替えのぶん、下に1行あける */
+      .nav {
+        padding-bottom: var(--space-40);
+      }
+    }
+
+    .nav-other {
+      /* 指で押しやすい高さ（44px）にする */
+      display: flex;
+      align-items: center;
+      align-self: flex-start;
+      min-height: 44px;
+      margin-top: var(--space-12);
+      color: var(--color-text);
+      text-decoration: underline var(--color-divider);
+      text-underline-offset: 6px;
+    }
+
+    /* メニューを開いている間は、後ろのページをスクロールさせない */
+    :global(html:has(#site-menu:popover-open)) {
+      overflow: hidden;
+    }
+  }
+
+  /* popover に対応していない古いブラウザでは、ボタンを出さず、メニューをロゴの下に並べて見せる */
+  @supports not selector(:popover-open) {
+    @media (max-width: 1279px) {
+      .header-inner {
+        flex-wrap: wrap;
+      }
+
+      .menu-open,
+      .menu-head,
+      .nav-art {
+        display: none;
+      }
+
+      .menu {
+        position: static;
+        display: grid;
+        height: auto;
+        padding: 0;
+      }
+    }
+  }
+
+  /* 開くときに、メニューが上から少し下りてきて、項目が上から順に現れる */
+  @media (max-width: 1279px) and (prefers-reduced-motion: no-preference) {
+    .menu:popover-open {
+      animation: menu-open var(--motion-duration-base) var(--motion-ease);
+    }
+
+    .menu:popover-open .nav-item {
+      animation: menu-item var(--motion-duration-base) var(--motion-ease) backwards;
+      /* --i は項目の番号（0 から）。あとの項目ほど遅れて出る */
+      animation-delay: calc(80ms * (var(--i) + 1));
+    }
+  }
+
+  @keyframes menu-open {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--motion-distance) * -1));
+    }
+  }
+
+  @keyframes menu-item {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-distance));
     }
   }
 </style>

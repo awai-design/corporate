@@ -50,4 +50,11 @@ const locales = Object.keys(languages) as Locale[];
   .language-item:hover {
     color: var(--color-text);
   }
+
+  /* メニューの中では右端に置くので、押せる範囲の余白ぶん外へずらし、文字の右端をほかとそろえる（ヘッダーの切り替わる幅と同じ） */
+  @media (max-width: 1279px) {
+    .language-list {
+      margin-right: calc(var(--space-4) * -1);
+    }
+  }
 </style>

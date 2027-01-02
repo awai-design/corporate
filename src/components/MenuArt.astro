@@ -1,0 +1,74 @@
+---
+// スマホのメニューの項目に添える、手描きの絵（飾り）
+// 絵は新しく描かず、トップページの紙（papers/faces.ts）と、ファーストビューの手（scripts/untangle.ts）を使い回す。
+// メニューはどのページにも出るので、トップにしかない <defs> は呼び出さず、絵の中身をそのまま書き出す。
+// 使い方：<MenuArt name="report" />
+import { FACES } from './papers/faces';
+import { frame, handFill, DURATION } from '../scripts/untangle';
+
+interface Props {
+  name: 'report' | 'memo' | 'hand'; // 棚卸しレポート／相談メモ／糸をつまむ手
+}
+const { name } = Astro.props;
+
+// ファーストビューの絵の、最後の左手
+const last = frame(DURATION);
+const nail = 'M271 146C274 145 279 148 282 150'; // 人差し指の爪の線
+
+// 手が持っている糸のうち、くるくるした所だけを切り出す。
+// 糸は「くるくる → まっすぐ伸びる」の順に点が並び、くるくるの終わりがこの点
+const points = last.strands[1].slice(1).split('L');
+const end = points.lastIndexOf('179.8 183.6');
+// 点が見つからないのは、untangle.ts の形を変えたとき。まちがった絵で公開しないよう、ビルドを止めて知らせる
+if (end < 0) throw new Error('MenuArt.astro: 糸の切れ目が見つかりません。untangle.ts の形に合わせて直してください');
+const knot = `M${points.slice(0, end + 1).join('L')}`;
+---
+
+{
+  name === 'hand' ? (
+    <svg class="menu-art is-hand" viewBox="58 156 128 100" aria-hidden="true">
+      <path stroke-width="2" d={knot} />
+      <g transform={last.leftHand}>
+        <path class="skin" stroke="none" d={handFill(last.leftOutline)} />
+        <path stroke-width="2.8" d={last.leftOutline} />
+        <path stroke-width="1.4" d={nail} />
+      </g>
+    </svg>
+  ) : (
+    <svg
+      class:list={['menu-art', `is-${name}`]}
+      viewBox={`0 0 ${FACES[name].w} ${FACES[name].h}`}
+      aria-hidden="true"
+      set:html={FACES[name].svg}
+    />
+  )
+}
+
+<style>
+  .menu-art {
+    /* 置く側が決めた枠の中に、縦横の比を保っておさめる */
+    width: 100%;
+    height: 100%;
+    /* ふちの線が少しはみ出しても、切れないようにする */
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-text);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* 紙の絵を3分の1ほどに縮めるので、線が細くなりすぎないように太らせる（papers/pen.ts が使う倍率） */
+    --t: 2;
+  }
+
+  /* 紙は少し傾けて、手で置いたように見せる */
+  .is-report {
+    transform: rotate(3deg);
+  }
+
+  .is-memo {
+    transform: rotate(-4deg);
+  }
+
+  .skin {
+    fill: var(--color-skin);
+  }
+</style>

@@ -79,6 +79,7 @@ const strandWidths = [2.2, 1.9, 1.8];
 
     let state: 'waiting' | 'playing' | 'done' = 'waiting';
     let rate = 1; // 再生の速さ
+    const START = 0.25; // 絵のどれだけが見えたら再生するか
 
     /* 絵を最後にして、終わりの合図を出す。合図を受けて、三角から糸が伸びる（scripts/paper-scroll.ts） */
     const finish = () => {
@@ -112,8 +113,9 @@ const strandWidths = [2.2, 1.9, 1.8];
 
     /*
       絵の見え方が変わるたびに呼ばれる。
-      ・絵の半分が画面に入ったら、1回だけ再生する（スマホでは絵が見出しの下にあるため）
-      ・途中でスクロールされて、絵の半分が画面の上に出たら、残りを4倍の速さで終わらせる
+      ・絵の4分の1が画面に入ったら、1回だけ再生する（スマホでは絵が見出しの下にあるため）。
+        半分を待つと、縦の短いスマホでは、開いたときに絵が見えているのに止まったままになる
+      ・途中でスクロールされて、絵の大半が画面の上に出たら、残りを4倍の速さで終わらせる
       ・画面の上に通り過ぎたら、すぐ最後の絵にする（途中で読み込み直したときも、ここに来る）
       こうしておかないと、下の場面に着いたときに、つながるはずの糸が欠ける
     */
@@ -123,14 +125,14 @@ const strandWidths = [2.2, 1.9, 1.8];
         if (box.bottom <= 0) {
           observer.disconnect();
           finish();
-        } else if (intersectionRatio >= 0.5) {
+        } else if (intersectionRatio >= START) {
           if (state === 'waiting') play();
         } else if (box.top < 0) {
           rate = 4;
           if (state === 'waiting') play();
         }
       },
-      { threshold: [0, 0.5] },
+      { threshold: [0, START] },
     );
     observer.observe(svg);
 
