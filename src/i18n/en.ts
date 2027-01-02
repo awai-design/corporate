@@ -135,7 +135,7 @@ export const en: Text = {
       {
         meta: 'Self-initiated | How this site is built',
         title: 'The rules for color, type and components on this site',
-        description: 'A proposal to show the site itself as a piece of work.',
+        description: 'Kept in one place and used across the whole site.',
       },
     ],
   },
