@@ -7,6 +7,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../sections/Header.astro';
 import FirstView from '../sections/FirstView.astro';
 import PaperFilm from '../sections/PaperFilm.astro';
+import ThreadRest from '../sections/ThreadRest.astro';
 import AboutWorks from '../sections/AboutWorks.astro';
 import Faq from '../sections/Faq.astro';
 import FinalCta from '../sections/FinalCta.astro';
@@ -22,7 +23,9 @@ const t = getText(Astro.currentLocale);
   <main>
     <FirstView />
     <PaperFilm />
-    <AboutWorks />
+    <ThreadRest>
+      <AboutWorks />
+    </ThreadRest>
     <Faq />
     <FinalCta />
   </main>

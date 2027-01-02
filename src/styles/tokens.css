@@ -80,6 +80,12 @@
   --text-h2-letter-spacing: 0.02em;
   --text-h2-weight: 500;
 
+  /*
+    場面の見出し。画面いっぱいに見せる場面（困りごと〜つくったもの）の H2 に使う大きさ。
+    場面2〜5は下絵ごと拡大・縮小するので、PaperFilm.astro に同じ 56 を書いている
+  */
+  --text-scene-size: 56px;
+
   /* 見出し/H3 */
   --text-h3-size: 24px;
   --text-h3-line-height: 1.6;
@@ -185,6 +191,7 @@
   :root {
     --text-h1-size: 36px;
     --text-h2-size: 31px;
+    --text-scene-size: 46px;
     --text-h3-size: 21px;
     --text-body-size: 17px;
     --text-label-size: 14px;
@@ -214,6 +221,13 @@
 @media (max-width: 1279px) {
   :root:lang(en) {
     --text-h2-size: 29px;
+  }
+}
+
+/* スマホでは、場面の見出しもほかの H2 と同じ大きさにする */
+@media (max-width: 959px) {
+  :root {
+    --text-scene-size: var(--text-h2-size);
   }
 }
 

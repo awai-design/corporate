@@ -1,4 +1,4 @@
-// 場面2〜5の紙の「面」。トップの手描きの絵に合わせて描く。
+// 場面2〜6の紙の「面」。トップの手描きの絵に合わせて描く。
 // 見た目は Figma「紙の絵｜トップの手描きに合わせる3案」の C（文字なし、絵だけ）。
 // トップの絵の □ ○ △ を紙の中にも使い、場面をつなぐ。文字がないので、日本語と英語で同じ絵を使える。
 // 紙の大きさと置き場所は、合意済みの試作のまま（位置は scripts/paper-layout.ts）。
@@ -47,6 +47,14 @@ const sheet = (seed: number, color: Color, mark: (pen: Pen) => void) =>
     pen.wave(138, 52, 100, 6, 13);
     pen.lines(138, 98, 164, [1, 0.92, 0.97, 0.6], 22);
   });
+
+/* 作品の表紙。地に色を敷いた、横長の1枚 */
+const cover = (seed: number, fill: Color, draw: (pen: Pen) => void): Face => {
+  const pen = createPen(seed);
+  pen.rect(1, 1, 328, 198, { fill });
+  draw(pen);
+  return { w: 330, h: 200, svg: pen.done() };
+};
 
 /* チェックの印 */
 const check = (pen: Pen, x: number, y: number, size = 1) =>
@@ -286,6 +294,46 @@ export const FACES = {
     pen.line(76, 242, 168, 242, { width: 1.4 });
     return { w: 250, h: 270, svg: pen.done() };
   })(),
+
+  /* ===== 場面6「つくったもの」の表紙 ===== */
+  /* AIと業務の仕組み：□ ○ △ が、まん中の書類を囲んで回る */
+  coverLoop: cover(43, 'surface', (pen) => {
+    pen.path('M165 46C232 46 246 82 240 112C232 160 100 162 90 112C84 80 100 46 165 46Z', { width: 1.5 });
+    pen.rect(146, 82, 38, 38, { fill: 'paper', width: 1.6 });
+    pen.wave(152, 101, 26, 4, 7, 1.9);
+    pen.circle(165, 46, 17, { fill: 'accent', width: 1.5 });
+    pen.triangle(242, 117, 19, { fill: 'yellow', width: 1.5 });
+    pen.rect(72, 100, 34, 34, { fill: 'skin', width: 1.5 });
+  }),
+  /* 知見を集める仕組み：重なった資料から、虫めがねで見つける */
+  coverResearch: cover(45, 'accent', (pen) => {
+    for (const [x, y] of [[52, 46], [84, 62], [116, 78]]) pen.rect(x, y, 104, 86, { fill: 'paper', width: 1.5 });
+    pen.wave(130, 98, 56, 4, 9, 1.9);
+    pen.lines(130, 116, 76, [1, 0.8, 0.5], 14, 1.4);
+    pen.path('M252 140L282 170', { width: 5 });
+    pen.circle(230, 114, 31, { fill: 'base', width: 2 });
+    pen.triangle(230, 115, 13, { fill: 'yellow', width: 1.5 });
+  }),
+  /* 棚卸しレポートの見本：開いた冊子 */
+  coverReport: cover(47, 'yellow', (pen) => {
+    pen.rect(86, 38, 76, 128, { fill: 'paper', width: 1.7 });
+    pen.rect(163, 38, 78, 128, { fill: 'paper', width: 1.7 });
+    pen.wave(98, 60, 46, 4, 8, 1.9);
+    pen.lines(98, 80, 50, [1, 0.8, 0.95, 0.5], 14, 1.4);
+    pen.rect(98, 136, 44, 16, { fill: 'surface', width: 1.3 });
+    (['accent', 'skin', 'surface'] as const).forEach((fill, i) =>
+      pen.rect(176, 62 + i * 32, [48, 36, 24][i], 15, { fill, width: 1.3 }),
+    );
+  }),
+  /* このサイトの仕組み：画面の中の、書体と色 */
+  coverSite: cover(49, 'skin', (pen) => {
+    pen.rect(64, 36, 204, 132, { fill: 'paper', width: 1.9 });
+    pen.line(65, 58, 267, 58, { width: 1.4 });
+    (['surface', 'yellow', 'accent'] as const).forEach((fill, i) => pen.circle(78 + i * 13, 47, 3.6, { fill, width: 1.2 }));
+    pen.path('M82 104L96 72L110 104M87 93L105 93', { width: 2 });
+    ALL_COLORS.forEach((fill, i) => pen.rect(132 + i * 30, 74, 23, 30, { fill, width: 1.3 }));
+    pen.lines(82, 126, 164, [1, 0.7], 16, 1.4);
+  }),
 } satisfies Record<string, Face>;
 
 export type FaceName = keyof typeof FACES;

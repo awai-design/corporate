@@ -104,7 +104,7 @@ export const en: Text = {
 
   works: {
     label: 'Our own work',
-    heading: ['Systems and insights we built ourselves'],
+    heading: [['Systems and insights', 'we built ourselves']],
     note: 'We will add client work here as we receive permission to publish it.',
     listLabel: 'Our own work (scrolls sideways)',
     items: [

@@ -133,7 +133,7 @@ body {
 }
 
 /*
-  場面1〜4をつなぐ「一本の糸」（scripts/paper-scroll.ts が形を書く）
+  ページをつなぐ「一本の糸」（scripts/paper-scroll.ts と thread-rest.ts が形を書く）
   いくつかの部品にまたがるので、線の見た目はここにまとめる。
   セクションいっぱいに重ねる透明な紙のようなもの。置く側に position: relative が要る。
 */

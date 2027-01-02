@@ -1,0 +1,30 @@
+---
+// 場面6から先を包む箱。場面5から続く糸を、1本の線のまま、中のセクションの後ろに通す。
+// 糸の形と動きは scripts/thread-rest.ts にある。
+// 重なりの順番：セクションの背景 → 糸（z-index: 0）→ 文字と絵。
+// 糸より手前に出したいものには、各セクションで position: relative と z-index: 1 をつける。
+---
+
+<div class="rest" data-thread="rest">
+  <svg class="thread-layer rest-thread" aria-hidden="true">
+    <path data-thread="tail" class="thread-draw" pathLength="1"></path>
+  </svg>
+  <slot />
+</div>
+
+<script>
+  import { startRest } from '../../scripts/thread-rest';
+  startRest();
+</script>
+
+<style>
+  .rest {
+    position: relative;
+    /* 画面の外を通る糸や、横から寄ってくる手で、横スクロールを出さない */
+    overflow-x: clip;
+  }
+
+  .rest-thread {
+    z-index: 0;
+  }
+</style>

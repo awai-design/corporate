@@ -1,227 +1,328 @@
 ---
-// 6 淡間について／つくったもの（Figma: 23:130）
-// 檳榔子染の地（暗転）の帯の中に、2つのまとまりを置く。
-//   上：淡間について（縦書きの H2・文章。Figma にある代表の写真は、いったんなし）
-//   下：つくったもの（見出しの行・横にスクロールする作品カード4枚）
+// 6 淡間について／つくったもの
+// 動きの元：Kota さんと合意した試作（2027-01-02 の引き継ぎ）。Figma（144:414）と違うところは、試作が正しい。
+//   上：淡間について（縦書きの H2 を右、手描きの絵と文章を左に置く）
+//   下：つくったもの（見出しと、横にスクロールする作品4つ。カードの枠はなく、手描きの表紙を載せる）
 // H2 が2つあり、意味のうえでは別のまとまりなので、<section> を2つに分ける。
-import SectionHeading from '../SectionHeading.astro';
-
+// 後ろを通る糸と、絵の動きは scripts/thread-rest.ts にある。data-thread="…" は、それが要素を探すための印。
+// HTML には動き終わった絵を書き出す。JavaScript が動かないときも、絵と文章がそのまま見える。
+import FilmText from '../FilmText.astro';
 import Lines from '../Lines.astro';
+import { FACES, type FaceName } from '../papers/faces';
+import { holdState } from '../../scripts/hold';
+import { frame, handFill, DURATION } from '../../scripts/untangle';
 import { getText } from '../../i18n';
 
-// ※要確認: 作品のサムネイルはまだない。枠だけ置く
 const { about, works } = getText(Astro.currentLocale);
+
+// ファーストビューの絵の、最後の手
+const last = frame(DURATION);
+const nail = 'M271 146C274 145 279 148 282 150'; // 人差し指の爪の線
+const pose = holdState(1);
+
+// 作品の表紙。順番は works.items と同じ
+const covers: FaceName[] = ['coverLoop', 'coverResearch', 'coverReport', 'coverSite'];
 ---
 
-{/* .theme-dark：檳榔子染の地に生成り色の文字（tokens.css） */}
-<div class="about-works theme-dark">
-  <div class="container about-works-inner">
-    {/* ===== 淡間について ===== */}
-    <section class="about" aria-labelledby="about-heading">
-      {/*
-        代表の写真を差し込む場所。写真はいったんなしにしたので、枠も置いていない。
-        戻すときは、ここ（見出しの前）に写真を置き、下の CSS の .about の列を1つ増やす。
-        Figma の大きさは 400×500px・角丸 12px・見出しとの間 64px（メモ：写真に手描きの線を添える）
-      */}
+{/* ===== 淡間について ===== */}
+<section class="container about" aria-labelledby="about-heading">
+  {/* 縦書きの H2。ファーストビューの H1 と同じ考え方で書く */}
+  <h2 class="about-heading" id="about-heading"><Lines text={about.heading} /></h2>
 
-      {/* 縦書きの H2。ファーストビューの H1 と同じ考え方で書く */}
-      <h2 class="about-heading" id="about-heading"><Lines text={about.heading} /></h2>
+  {/* 両手と相談メモ（飾り）。手は紙より手前 */}
+  <svg class="about-art" data-thread="hold" viewBox="0 0 470 340" aria-hidden="true">
+    <g data-hold="memo" transform={pose.memo}><use href="#face-memo"></use></g>
+    {
+      [
+        { name: 'left', transform: last.leftHand, outline: last.leftOutline, place: pose.left },
+        { name: 'right', transform: last.rightHand, outline: last.rightOutline, place: pose.right },
+      ].map(({ name, transform, outline, place }) => (
+        <g data-hold={name} transform={place}>
+          <g transform={transform}>
+            <path class="skin" stroke="none" d={handFill(outline)} />
+            <path class="hand-line" d={outline} />
+            <path class="nail-line" d={nail} />
+          </g>
+        </g>
+      ))
+    }
+  </svg>
 
-      <div class="about-copy">
-        <p class="text-label">{about.label}</p>
-        <p>{about.body}</p>
-        <p class="text-small">{about.name}</p>
-        <p class="text-label">{about.person}</p>
-      </div>
-    </section>
-
-    {/* ===== つくったもの ===== */}
-    <section class="works" aria-labelledby="works-heading">
-      <div class="works-head">
-        <SectionHeading label={works.label} id="works-heading">
-          <Lines text={works.heading} />
-        </SectionHeading>
-        <p class="works-note text-small">{works.note}</p>
-      </div>
-
-      {/*
-        横にスクロールするカードの並び。
-        カードにリンクがないので、Tab キーで中に入れない。
-        そのため箱そのものを tabindex="0" で選べるようにし、選んだあと矢印キーで動かせるようにする。
-        role="region" と aria-label で、読み上げソフトに何の箱かを伝える。
-        ※要確認: 横にスクロールできることを示す目印は、Figma にないので入れていない
-      */}
-      <ul class="works-list" tabindex="0" role="region" aria-label={works.listLabel}>
-        {works.items.map((work) => (
-          <li class="works-card">
-            <div class="works-thumbnail" aria-hidden="true"></div>
-            <p class="text-label">{work.meta}</p>
-            <h3 class="text-h3">{work.title}</h3>
-            <p class="text-small">{work.description}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
+  <div class="about-copy">
+    <p class="text-label about-label">{about.label}</p>
+    <p>{about.body}</p>
+    <p class="text-small">{about.name}</p>
+    <p class="text-label">{about.person}</p>
   </div>
-</div>
+</section>
+
+{/* ===== つくったもの ===== */}
+<section class="works" aria-labelledby="works-heading">
+  <div class="container works-head">
+    <p class="text-label works-label">{works.label}</p>
+    <h2 class="works-heading" id="works-heading"><FilmText text={works.heading} heading /></h2>
+    <p class="text-small">{works.note}</p>
+  </div>
+
+  {/*
+    横にスクロールする並び。
+    中にリンクがないので、Tab キーで中に入れない。
+    そのため箱そのものを tabindex="0" で選べるようにし、選んだあと矢印キーで動かせるようにする。
+    role="region" と aria-label で、読み上げソフトに何の箱かを伝える。
+  */}
+  <ul class="works-list" data-thread="works" tabindex="0" role="region" aria-label={works.listLabel}>
+    {works.items.map((work, i) => (
+      <li class="works-item">
+        {/* 表紙（飾り）。絵は papers/faces.ts、書き出しは PaperFilm.astro */}
+        <div class="works-cover" data-cover aria-hidden="true">
+          <svg viewBox={`0 0 ${FACES[covers[i]].w} ${FACES[covers[i]].h}`}><use href={`#face-${covers[i]}`}></use></svg>
+        </div>
+        <p class="text-label works-meta">{work.meta}</p>
+        <h3 class="text-h3">{work.title}</h3>
+        <p class="text-small">{work.description}</p>
+      </li>
+    ))}
+  </ul>
+</section>
 
 <style>
-  .about-works {
-    /* 上下の余白（tokens.css の --section-space など） */
-    padding-block: var(--section-space);
+  /* 糸より手前に出す */
+  .about > *,
+  .works > * {
+    position: relative;
+    z-index: 1;
   }
 
-  .about-works-inner {
-    /* 淡間について と つくったもの の間は 96px */
-    display: flex;
-    flex-direction: column;
-    gap: 72px; /* 段階の外。Figma は 96px */
+  /* 手描きの線。トップの絵と同じ、丸い端 */
+  .about-art,
+  .works-cover svg {
+    display: block;
+    width: 100%;
+    /* 線や、横から寄ってくる手がはみ出しても、切れないようにする */
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-text);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .skin {
+    fill: var(--color-skin);
+  }
+
+  /* --t は、絵を小さく置くときに線が細くなりすぎないための倍率（紙の線と同じ） */
+  .hand-line {
+    stroke-width: calc(1.6px * var(--t, 1));
+  }
+
+  .nail-line {
+    stroke-width: calc(1px * var(--t, 1));
   }
 
   /* ===== 淡間について ===== */
   .about {
-    /*
-      縦書きの見出しを左、文章を右に置き、上端をそろえる。
-      写真がないので Figma とは違う並べ方。
-      左の列 360px・間 80px は、よくある質問の2カラム（StickyColumns）と同じ値。
-      文章の左端が、よくある質問の右の列とそろう
-    */
+    /* 左に絵と文章、右に縦書きの見出し */
     display: grid;
-    grid-template-columns: 360px 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-40) var(--space-64);
     align-items: start;
-    gap: var(--space-80);
+    /* 下は、左へ抜けた糸が次の場面へ移るための間 */
+    padding-block: var(--section-space-lg) var(--space-120);
   }
 
   .about-heading {
+    grid-column: 2;
+    grid-row: 1 / 3;
     /* 縦書き。行は右から左へ進む */
     writing-mode: vertical-rl;
-    /* 列の幅いっぱいに広げず、文字の幅のまま左に寄せる（広げると、縦書きの1行目が列の右端に寄る） */
-    justify-self: start;
     font-family: var(--font-heading);
-    /* 文字のスタイルにない大きさ。Figma の値 40px */
-    font-size: 48px; /* Figma は 40px。文字全体と一緒に一段上げた */
+    font-size: var(--text-scene-size);
     font-weight: var(--text-h2-weight);
-    /* 縦書きの行の高さ＝行の左右の間隔。1行の幅 40px ＋ 行の間 16px ＝ 56px → 56 ÷ 40 ＝ 1.4 */
-    line-height: 1.4;
-    /* 文字の間隔を Figma（1文字ごとに 40 × 1.18 ≒ 47px）に合わせる。ファーストビューと同じ 0.18em */
-    letter-spacing: 0.18em;
-    /*
-      行の高さ 56px のうち、文字（40px）の左右に 8px ずつ余白ができる。
-      文字の左端・右端を Figma の位置にそろえるため、左右とも 8px 外にずらす。
-      注意：margin-inline は「文字が進む方向の前後」を指すので、縦書きでは上下になる。
-      ここでは画面の左右を指したいので、margin-left と margin-right で書く
-    */
-    margin-left: -8px;
-    margin-right: -8px;
+    /* 縦書きの行の高さ＝行の左右の間隔 */
+    line-height: 1.7;
+    letter-spacing: 0.14em;
   }
 
-  /* 英語は横書きにする（ファーストビューと同じ理由）。大きさは、ほかの H2 と同じ */
+  /* 英語は横書きにする（ファーストビューと同じ理由） */
   .about-heading:lang(en) {
     writing-mode: horizontal-tb;
-    font-size: var(--text-h2-size);
-    line-height: var(--text-h2-line-height);
+    line-height: 1.25;
     letter-spacing: 0;
-    margin-inline: 0;
+  }
+
+  .about-art {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: 470px;
+    justify-self: center;
+    margin-top: var(--space-40);
   }
 
   .about-copy {
-    /* 中身を縦に並べる。間は 24px。1行が長くなりすぎないよう、幅は 640px まで */
-    max-width: 700px;
+    grid-column: 1;
+    grid-row: 2;
+    /* 中身を縦に並べる。1行が長くなりすぎないよう、幅は 700px まで */
     display: flex;
     flex-direction: column;
-    gap: var(--space-24);
+    gap: var(--space-16);
+    max-width: 700px;
+    /* 最後の1文字だけが次の行に落ちるのを防ぐ（対応していないブラウザでは、ふつうに折り返す） */
+    text-wrap: pretty;
+  }
+
+  .about-label,
+  .works-label,
+  .works-meta {
+    color: var(--color-text-subtle);
   }
 
   /* ===== つくったもの ===== */
   .works {
-    /* 見出しの行とカードの間は 32px */
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-32);
+    padding-bottom: var(--space-120);
   }
 
-  .works-head {
-    /* 見出しを左端、注記を右端に置き、下端をそろえる */
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
+  .works-heading {
+    margin-block: var(--space-8);
+    font-family: var(--font-heading);
+    font-size: var(--text-scene-size);
+    font-weight: var(--text-h2-weight);
+    line-height: 1.5;
+    letter-spacing: var(--text-h2-letter-spacing);
   }
 
-  .works-note {
-    /* 注記の幅（Figma の値） */
-    width: 360px;
+  .works-heading:lang(en) {
+    line-height: 1.25;
   }
 
   .works-list {
-    /* カードを横に並べる。間は 24px */
     display: flex;
-    gap: var(--space-24);
-    /* 上端をそろえる（説明の長さが違っても、カードを縦に伸ばさない） */
+    gap: var(--space-40);
+    /* 上端をそろえる（説明の長さが違っても、縦に伸ばさない） */
     align-items: flex-start;
-    /* 箱からはみ出したカードは、横スクロールで見せる */
+    margin-top: var(--space-40);
+    /*
+      画面の端から端まで使い、1枚めの左端を見出しとそろえる（左右の余白の計算は .container と同じ）。
+      上下の余白は、傾いた表紙の角が切れないようにするため
+    */
+    padding: 12px max(var(--space-24), calc((100% - 1200px) / 2)) 20px;
     overflow-x: auto;
+    /* スクロールバーを細く、地になじむ色にする */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface) transparent;
   }
 
-  .works-card {
-    /* カードの幅は 360px で固定し、縮めない */
-    flex: 0 0 360px;
-    /* 中身を縦に並べ、間を 12px あける */
+  .works-list:focus-visible {
+    outline-offset: -4px; /* 画面の端まである箱なので、枠を内側に引く */
+  }
+
+  .works-item {
+    flex: 0 0 330px;
     display: flex;
     flex-direction: column;
-    gap: var(--space-12);
+    gap: var(--space-8);
   }
 
-  .works-thumbnail {
-    /* サムネイルの枠（Figma の値）。※要確認: サムネイルはまだない */
-    height: 220px;
-    border-radius: 8px;
-    background-color: var(--color-placeholder);
+  .works-cover {
+    margin-bottom: var(--space-12);
+  }
+
+  /* 題名が、最後の1文字だけ次の行に落ちないよう、文節で折り返す */
+  .works-item h3 {
+    line-height: 1.5;
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+
+  .works-item .text-small {
+    text-wrap: pretty;
+  }
+
+  /* 左右の余白が .container と同じになる幅に合わせる */
+  @media (max-width: 1279px) {
+    .about {
+      column-gap: var(--space-40);
+    }
+
+    .works-list {
+      padding-inline: clamp(var(--space-24), 5vw, var(--space-40));
+    }
   }
 
   /*
-    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
-    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
-    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+    狭い画面。960px は、場面2〜5が縦に流す並べ方になる幅と同じ。
+    縦書きの見出しの左に絵を置き、スクロールが長くならないようにする。右の 28px は糸が通る余白
   */
-  @media (max-width: 1279px) {
-    .about-works-inner {
-      gap: var(--space-64);
-    }
-
-    /* 横並びのまま、見出しの列を文字の幅まで縮め、残りを文章に使う */
+  @media (max-width: 959px) {
     .about {
-      grid-template-columns: auto 1fr;
-      gap: var(--space-24);
+      --t: 1.6;
+      gap: var(--space-32) var(--space-16);
+      padding-block: var(--space-40) var(--space-80);
     }
 
     .about-heading {
-      font-size: 30px;
+      grid-row: 1;
+      margin-right: 28px;
+      font-size: 32px;
+      line-height: 1.6;
     }
 
-    /* 英語は横書きの見出しに幅が要るので、見出しの下に文章を置く */
+    .about-art {
+      align-self: end;
+      max-width: 400px;
+      margin: 0;
+    }
+
+    .about-copy {
+      grid-column: 1 / -1;
+      padding-right: 28px;
+    }
+
+    /* 英語は横書きの見出しに幅が要るので、見出し、絵、文章の順に縦に並べる */
     .about:lang(en) {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* 見出しと注記を縦に並べる */
-    .works-head {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-16);
+    .about-heading:lang(en) {
+      grid-column: 1;
+      font-size: var(--text-scene-size);
     }
 
-    .works-note {
-      width: auto;
+    .about:lang(en) .about-art {
+      grid-row: 2;
+      max-width: 280px;
+      justify-self: start;
+      margin-left: 28px;
     }
 
-    /* カードは画面幅の 80%（最大 360px）にして、次のカードが少し見えるようにする */
-    .works-card {
-      flex-basis: min(360px, 80vw);
+    .about:lang(en) .about-copy {
+      grid-row: 3;
     }
 
-    .works-thumbnail {
-      height: auto;
-      aspect-ratio: 360 / 220;
+    .works {
+      padding-bottom: var(--space-80);
+    }
+
+    .works-head > * {
+      padding-right: 28px;
+    }
+
+    /* 見出しは、決めた区切りで改行する */
+    .works-heading {
+      line-height: var(--text-h2-line-height);
+    }
+
+    .works-heading :global(.film-part) {
+      display: block;
+    }
+
+    .works-list {
+      gap: var(--space-24);
+      margin-top: var(--space-16);
+    }
+
+    /* 次の表紙が少し見える幅にする */
+    .works-item {
+      flex-basis: min(330px, 70vw);
     }
   }
 </style>
