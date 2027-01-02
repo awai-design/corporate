@@ -1,9 +1,11 @@
 ---
 // 0 ヘッダー（Figma: 22:85）
-// 左にロゴ、右にナビとボタン。背景は生成り（ページの背景のまま）。
+// 広い画面：左にロゴ、右にナビとボタンと言語の切り替え。背景は生成り（ページの背景のまま）。
+// 狭い画面：ロゴと「メニュー」ボタンだけを1行に置き、残りはボタンで開くメニューに入れる。
+//   メニューの開閉は HTML の popover を使う。Esc キーや、メニューの外を押しても閉じる。
+//   同じ中身を2つ書かずに、広い画面ではメニューの箱をそのまま横に並べて見せる
 // ※要確認: スクロールしても画面の上に固定するかは未定。いまは固定しない
 import Button from '../Button.astro';
-
 import LanguageSwitch from '../LanguageSwitch.astro';
 import { getText, languages, toLocale } from '../../i18n';
 
@@ -21,29 +23,68 @@ const home = languages[toLocale(Astro.currentLocale)].home;
     */}
     <a class="logo text-h3" href={home}>{t.logo}</a>
 
-    {/* aria-label で、読み上げソフトに「メインメニュー」と伝える。ほかのページは今回は作らないので、リンク先は # のまま */}
-    <nav class="nav" aria-label={t.menuLabel}>
-      {/* 項目が並ぶものは、<ul>（順番のないリスト）で書くのが基本 */}
-      <ul class="nav-list">
-        {t.nav.map((label) => (
-          <li>
-            <a class="nav-link text-label" href="#">{label}</a>
-          </li>
-        ))}
-      </ul>
-      <Button href="#">{t.cta}</Button>
-    </nav>
+    <button class="menu-button menu-open text-label" type="button" popovertarget="site-menu">
+      {t.menuOpen}
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5C9 8 15 8.8 21 8.3M3 16C9 16.4 15 15.6 21 16.1"></path></svg>
+    </button>
 
-    <LanguageSwitch />
+    <div class="menu" id="site-menu" popover>
+      {/* メニューの1行目。開く前と同じ位置にロゴとボタンが来るようにする。ロゴは見た目だけ */}
+      <div class="menu-head">
+        <span class="logo text-h3" aria-hidden="true">{t.logo}</span>
+        <button class="menu-button text-label" type="button" popovertarget="site-menu" popovertargetaction="hide">
+          {t.menuClose}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5C10 10.2 14 13.8 18.5 18.5M18.5 5.5C14 9.8 10 14.2 5.5 18.5"></path></svg>
+        </button>
+      </div>
+
+      {/* aria-label で、読み上げソフトに「メインメニュー」と伝える。ほかのページは今回は作らないので、リンク先は # のまま */}
+      <nav class="nav" aria-label={t.menuLabel}>
+        {/* 項目が並ぶものは、<ul>（順番のないリスト）で書くのが基本 */}
+        <ul class="nav-list">
+          {t.nav.map((label) => (
+            <li>
+              <a class="nav-link text-label" href="#">{label}</a>
+            </li>
+          ))}
+        </ul>
+        <Button href="#">{t.cta}</Button>
+      </nav>
+
+      <LanguageSwitch />
+    </div>
   </div>
 </header>
 
+<script>
+  /*
+    メニューの開閉そのものは HTML だけで動く。ここでは、開いたまま残ると困る2つの場合だけ閉じる。
+    ・中のリンクを押したとき（同じページの中へ移動するリンクだと、メニューが残って行き先を隠すため）
+    ・Tab キーで、メニューの外へ出たとき（選んでいる場所がメニューの後ろに隠れるため）
+  */
+  const menu = document.getElementById('site-menu');
+  if (menu && 'popover' in menu) {
+    const close = () => {
+      if (menu.matches(':popover-open')) menu.hidePopover();
+    };
+    menu.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) close();
+    });
+    menu.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Element | null;
+      /* 「メニュー」ボタンへ移ったときは、ボタン側の開閉にまかせる */
+      if (next && !menu.contains(next) && !next.matches('.menu-open')) close();
+    });
+  }
+</script>
+
 <style>
   .header-inner {
-    /* ロゴを左端、ナビと言語の切り替えを右端に置く */
+    /* ロゴを左端、そのほかを右端に置く */
     display: flex;
     gap: var(--space-24);
     align-items: center;
+    justify-content: space-between;
     /* 上下の余白（tokens.css の --section-space など） */
     padding-block: var(--space-24);
   }
@@ -53,9 +94,22 @@ const home = languages[toLocale(Astro.currentLocale)].home;
     text-decoration: none;
   }
 
+  /* 広い画面：popover の初めの見た目（隠れる・枠・中央寄せ）を消して、ふつうの箱として横に並べる */
+  .menu {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
+  }
+
   .nav {
-    /* 左の余白を自動にして、右端に寄せる */
-    margin-left: auto;
     /* リストとボタンを横に並べる。間は 32px（Figma の値） */
     display: flex;
     align-items: center;
@@ -79,35 +133,138 @@ const home = languages[toLocale(Astro.currentLocale)].home;
     text-underline-offset: 4px;
   }
 
+  .menu-button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    /* 指で押しやすい高さ（44px）にする。右の余白ぶん外へずらし、印の右端を本文の右端とそろえる */
+    min-height: 44px;
+    margin-right: calc(var(--space-8) * -1);
+    padding: 0 var(--space-8);
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .menu-button svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  /* 広い画面では使わない（.menu-button の display より後ろに書いて、こちらを効かせる） */
+  .menu-open,
+  .menu-head {
+    display: none;
+  }
+
   /*
-    狭い画面（1280px 未満：タブレット・スマホ）の並べ方。
-    推定: Figma にスマホ版がないので、1カラムに並べ直す仮の案。※要確認
-    1280px 以上は、左右の余白を縮めてデスクトップの並べ方のまま（global.css）
+    狭い画面（1280px 未満：タブレット・スマホ）。メニューが1行に入らないので、ボタンで開く形にする。
+    推定: Figma にスマホ版がないので仮の案。※要確認
   */
   @media (max-width: 1279px) {
-    /* ロゴと言語の切り替えを1行目、メニューを2行目に回す */
     .header-inner {
-      flex-wrap: wrap;
+      padding-block: var(--space-16);
+    }
+
+    .menu-open {
+      display: flex;
+    }
+
+    /* 画面の上端から下りてくる1枚の紙。高さは中身のぶんだけ */
+    .menu {
+      position: fixed;
+      inset: 0 0 auto;
+      width: 100%;
+      max-width: none;
+      max-height: 100%;
+      /* ヘッダーと同じ余白にして、開く前と同じ位置にロゴとボタンを置く（左右の計算は .container と同じ） */
+      padding: var(--space-16) clamp(var(--space-24), 5vw, var(--space-40)) var(--space-32);
+      background: var(--color-bg);
+      color: var(--color-text);
+      overflow-y: auto;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-24);
+    }
+
+    .menu:not(:popover-open) {
+      display: none;
+    }
+
+    /*
+      メニューの外は、少し暗くして押せないことを示す。
+      opacity ではなく半透明の色で書く（iPhone の Safari は、この色を下のバーの後ろにも塗るため）
+    */
+    .menu::backdrop {
+      background: color-mix(in srgb, var(--color-text) 40%, transparent);
+    }
+
+    .menu-head {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-      row-gap: var(--space-16);
     }
 
     .nav {
-      /* メニューとボタンを、ロゴの下に横幅いっぱいで縦に並べる */
-      width: 100%;
-      order: 1; /* 言語の切り替えより後ろ（2行目）に置く */
-      margin-left: 0;
       flex-direction: column;
+      /* ボタンは、ファーストビューのボタンと同じく、文字の幅のまま左にそろえる */
       align-items: flex-start;
-      gap: var(--space-16);
+      gap: var(--space-24);
     }
 
     .nav-list {
-      /* 入りきらないメニューは横スクロールさせる（JavaScript のメニュー開閉は使わない） */
-      width: 100%;
-      overflow-x: auto;
-      gap: var(--space-24);
-      white-space: nowrap;
+      align-self: stretch;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .nav-list li {
+      border-bottom: 1px solid var(--color-surface);
+    }
+
+    .nav-link {
+      display: block;
+      padding-block: var(--space-16);
+      font-size: var(--text-body-size);
+    }
+  }
+
+  /* popover に対応していない古いブラウザでは、ボタンを出さず、メニューをロゴの下に並べて見せる */
+  @supports not selector(:popover-open) {
+    @media (max-width: 1279px) {
+      .header-inner {
+        flex-wrap: wrap;
+      }
+
+      .menu-open,
+      .menu-head {
+        display: none;
+      }
+
+      .menu {
+        position: static;
+        display: flex;
+        padding: 0;
+      }
+    }
+  }
+
+  /* 開くときに、上から少し下りてくる */
+  @media (max-width: 1279px) and (prefers-reduced-motion: no-preference) {
+    .menu:popover-open {
+      animation: menu-open var(--motion-duration-base) var(--motion-ease);
+    }
+  }
+
+  @keyframes menu-open {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--motion-distance) * -1));
     }
   }
 </style>

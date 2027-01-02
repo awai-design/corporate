@@ -14,6 +14,8 @@ export const en: Text = {
     menuLabel: 'Main menu',
     nav: ['Services & Pricing', 'New here?', 'About', 'Contact'],
     cta: 'Talk to us for free',
+    menuOpen: 'Menu',
+    menuClose: 'Close',
     languageLabel: 'Language',
   },
 
