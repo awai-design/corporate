@@ -1,6 +1,6 @@
 ---
 // 9 フッター（Figma: 23:192）
-// 左に会社名と所在地、右にリンクを並べる。場面8と同じ暗い紙の上に置く。
+// 左に会社名と所在地、右にリンクを並べる。場面8と同じ亜麻色の机の上に置く。
 // リンク先はトップページ以外まだないので、すべて # にしている。
 
 import { getText, languages, toLocale } from '../../i18n';
@@ -9,7 +9,7 @@ const t = getText(Astro.currentLocale).footer;
 const home = languages[toLocale(Astro.currentLocale)].home;
 ---
 
-<footer class="footer theme-dark">
+<footer class="footer theme-desk">
   <div class="container footer-inner">
     <div class="footer-company">
       <a class="footer-logo text-h3" href={home}>{t.logo}</a>

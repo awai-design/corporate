@@ -7,11 +7,6 @@
 
 <div class="rest" data-thread="rest">
   <svg class="thread-layer rest-thread" aria-hidden="true">
-    {/* 「動きを減らす」設定のスマホで使う線の色。暗い紙の上の端で、檳榔子染から浅縹へ切り替わる（ぼかさない） */}
-    <linearGradient id="thread-switch" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="1">
-      <stop offset="0" style="stop-color: var(--color-text)"></stop>
-      <stop offset="1" style="stop-color: var(--color-accent)"></stop>
-    </linearGradient>
     <path data-thread="tail" class="thread-draw" pathLength="1"></path>
   </svg>
   <slot />
@@ -25,7 +20,7 @@
 <style>
   .rest {
     position: relative;
-    /* 重なりの順番をこの中で閉じる（暗い紙を z-index: -1 で糸の後ろに置くため） */
+    /* 重なりの順番をこの中で閉じる（場面8の机と紙を z-index: -1 で糸の後ろに置くため） */
     isolation: isolate;
     /* 画面の外を通る糸や、横から寄ってくる手で、横スクロールを出さない */
     overflow-x: clip;

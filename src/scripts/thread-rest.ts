@@ -27,8 +27,9 @@ export function startRest() {
   const cta = find('cta');
   const sheet = find('sheet');
   const button = find('button');
+  const paper = find('paper');
   /* 1つでも欠けていたら何もしない。文章と絵はそのまま見える */
-  if (!film || !rest || !tail || !aboutHeading || !hold || !works || !faq || !cta || !sheet || !button) return;
+  if (!film || !rest || !tail || !aboutHeading || !hold || !works || !faq || !cta || !sheet || !button || !paper) return;
   const [memo, left, right] = ['memo', 'left', 'right'].map(
     (name) => hold.querySelector<SVGGElement>(`[data-hold="${name}"]`)!,
   );
@@ -67,9 +68,11 @@ export function startRest() {
     const b = at(button.firstElementChild!);
     const by = b.top + b.height / 2;
     /* 手が糸をつまむ点（左、右） */
-    const reachX = Math.min(345, W / 2 - 205);
+    const sheetBox = at(paper);
+    const gripL = sheetBox.left + (W >= 1280 ? 196 : 150);
+    const gripR = Math.min(b.left + b.width + 150, W - 175);
     const grip = wide
-      ? [[W / 2 - reachX, by + 2], [W / 2 + reachX, by - 2]]
+      ? [[gripL, by + 2], [gripR, by - 2]]
       : [[W / 2 - 66, b.top - 126], [W / 2 + 66, b.top - 134]];
 
     let d: string;
@@ -101,17 +104,22 @@ export function startRest() {
         ? `L${out} ${n(over - 60)}C${n(W * 0.84)} ${n(over - 24)} ${n(gap + 420)} ${n(over - 52)} ${n(gap + 190)} ${n(over - 20)}` +
           `C${n(gap + 60)} ${n(over - 2)} ${n(gap)} ${n(over + 60)} ${n(gap)} ${n(faqTop + 40)}L${n(gap)} ${n(end.top - 60)}`
         : `L${out} ${n(over - 60)}C${out} ${n(over)} ${gap} ${n(over - 10)} ${gap} ${n(faqTop)}L${gap} ${n(end.top - 60)}`;
-      /* 暗い紙の上。左手、ボタンの後ろ、右手の順に通る */
-      const stop = grip[0][0];
-      const side = grip[0][0] - 20;
-      d +=
-        W >= 1280
-          ? `C${n(gap)} ${n(end.top + 70)} ${n(side)} ${n(end.top + 60)} ${n(side - 10)} ${n(lerp(end.top, by, 0.62))}`
-          : `C${gap} ${n(end.top + 90)} ${n(side)} ${n(end.top + 10)} ${n(side - 10)} ${n(lerp(end.top, by, 0.55))}`;
-      d +=
-        `C${n(side - 14)} ${n(by - 50)} ${n(stop - 14)} ${n(by - 16)} ${n(stop)} ${n(by + 2)}` +
-          `Q${n((stop + b.left) / 2)} ${n(by + 12)} ${n(b.left + 4)} ${n(by)}L${n(b.left + b.width - 4)} ${n(by)}` +
-          `Q${n((grip[1][0] + b.left + b.width) / 2)} ${n(by + 9)} ${n(grip[1][0])} ${n(by - 2)}`;
+      /* 机の上。紙の外側を下りて、手の後ろから紙の上へ出る。左手、ボタンの後ろ、右手の順に通る（狭い画面は右手から） */
+      const [[lx, ly], [rx, ry]] = grip;
+      const mid = lerp(end.top, by, 0.5);
+      if (W >= 1280) {
+        const outer = Math.max(26, sheetBox.left - 46);
+        d +=
+          `C${n(gap)} ${n(end.top + 64)} ${n(outer + 10)} ${n(end.top - 10)} ${n(outer)} ${n(mid)}` +
+          `C${n(outer - 8)} ${n(by - 30)} ${n(lx - 150)} ${n(ly + 26)} ${n(lx)} ${n(ly)}` +
+          `Q${n((lx + b.left) / 2)} ${n(by + 14)} ${n(b.left + 4)} ${n(by)}L${n(b.left + b.width - 4)} ${n(by)}` +
+          `Q${n((rx + b.left + b.width) / 2)} ${n(by + 9)} ${n(rx)} ${n(ry)}`;
+      } else {
+        d +=
+          `L${gap} ${n(mid)}C${gap} ${n(by - 30)} ${n(rx + 120)} ${n(ry + 24)} ${n(rx)} ${n(ry)}` +
+          `Q${n((rx + b.left + b.width) / 2)} ${n(by + 9)} ${n(b.left + b.width - 4)} ${n(by)}L${n(b.left + 4)} ${n(by)}` +
+          `Q${n((lx + b.left) / 2)} ${n(by + 14)} ${n(lx)} ${n(ly)}`;
+      }
     } else {
       /* 右の余白をまっすぐ下りる。作品の一覧は横に動くので、そこだけ画面の外を通る */
       const out = W + 20;
@@ -119,7 +127,7 @@ export function startRest() {
         `M${margin} 0L${margin} ${n(list.top - 90)}C${margin} ${n(list.top - 40)} ${out} ${n(list.top - 50)} ${out} ${n(list.top)}` +
         `L${out} ${n(list.bottom)}C${out} ${n(list.bottom + 50)} ${margin} ${n(list.bottom + 40)} ${margin} ${n(list.bottom + 90)}` +
         `L${margin} ${n(end.top + 20)}`;
-      /* 暗い紙の上。右手、左手の順に渡ってから、ボタンの左端へ */
+      /* 紙の上。右手、左手の順に渡ってから、ボタンの左端へ */
       const edge = Math.max(10, b.left - 26);
       d +=
         `L${margin} ${n(grip[1][1] - 130)}C${margin} ${n(grip[1][1] - 50)} ${n(grip[1][0] + 50)} ${n(grip[1][1] - 24)} ${n(grip[1][0])} ${n(grip[1][1])}` +
@@ -127,9 +135,6 @@ export function startRest() {
           `C${n(grip[0][0] - 34)} ${n(grip[0][1] - 8)} ${n(edge - 6)} ${n(by - 60)} ${n(edge)} ${n(by - 22)}S${n(b.left - 10)} ${n(by)} ${n(b.left)} ${n(by)}`;
     }
     tail.setAttribute('d', d);
-    const change = document.getElementById('thread-switch')!;
-    change.setAttribute('y1', n(end.top - 14)); // 紙の上の端は、場面の上端より少し上にはみ出している
-    change.setAttribute('y2', n(end.top - 13));
 
     /*
       線の端から順に「ここを描くのは、先端がどの高さに来たときか」を並べる。
@@ -162,8 +167,7 @@ export function startRest() {
     tail.style.strokeDashoffset = String(1 - drawn);
     tail.style.opacity = drawn > 0.001 ? '1' : '0'; // 0 のときに、線の丸い端が点になって残るのを防ぐ
     /* 動かない縦並びでは、場面5までの糸が染まらないままなので、色をそろえる */
-    /* その色は暗い紙の上で見えないので、紙の上の端から下だけ浅縹に切り替える（ThreadRest.astro の線の色） */
-    tail.style.stroke = still && fromMargin ? 'url(#thread-switch)' : 'var(--color-accent)';
+    tail.style.stroke = still && fromMargin ? '' : 'var(--color-accent)';
 
     /* 両手が、左右から相談メモへ寄る。狭い画面では、見出しにかからないように動く距離を短くする */
     const start = art.top + art.height * 0.25;
@@ -174,16 +178,19 @@ export function startRest() {
     memo.style.opacity = String(pose.memoOpacity);
     left.style.opacity = right.style.opacity = String(pose.handOpacity);
 
-    /* 暗い紙が、120px せり上がる */
+    /*
+      亜麻色の机が、120px せり上がる。
+      狭い画面は、机の端から紙までが 52px しかない。120px だと、机より先に紙のふちだけが見えてしまうので、24px にする
+    */
     const { end, grip, limit } = place;
     const up = still ? 1 : smooth(seg(bottom, end.top, end.top + V * 0.75));
-    sheet.style.transform = `translateY(${n(120 * (1 - up))}px)`;
+    sheet.style.transform = `translateY(${n((wide ? 120 : 24) * (1 - up))}px)`;
     /*
       iPhone の Safari は、アドレスバーの後ろを <body> の地の色で塗る。
-      画面の上から下まで暗い紙になったあとだけ、地も同じ暗い色にして、下に生成りの帯が出るのを防ぐ。
-      そのとき地は紙に隠れているので、見えているところの色は変わらない（20px は、紙の端のゆがみの分）
+      画面の上から下まで亜麻色の机になったあとだけ、地も同じ色にして、下に生成りの帯が出るのを防ぐ。
+      そのとき地は机に隠れているので、見えているところの色は変わらない（20px は、机の端のゆがみの分）
     */
-    document.body.style.backgroundColor = bottom > end.top + V + 20 ? 'var(--color-binroujizome)' : '';
+    document.body.style.backgroundColor = bottom > end.top + V + 20 ? 'var(--color-amairo)' : '';
     /* 両手が左右から寄って、糸をつまむ。最後の translate は、つまむ指先を原点に合わせるため */
     const last = limit + V * (fromMargin ? 0.18 : 0.15);
     /* 縦の短い画面では、ページの最後まで待つと手が画面の外へ出てしまうので、上から2割の高さに来るまでにつまみ終える */

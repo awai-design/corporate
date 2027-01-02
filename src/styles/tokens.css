@@ -38,7 +38,7 @@
   /* キーボードで選んだときの外側の線。本文と同じ色にする
      （浅縹の線は、生成りの地でコントラスト比 2.05 しかなく、線の基準 3 に届かないため） */
   --color-focus: var(--color-binroujizome);
-  /* ボタンの地と文字。地の色（--color-bg）とは別に持つ。暗転の中で、ボタンだけ色を反転させるため */
+  /* ボタンの地と文字。地の色（--color-bg）とは別に持つ。地の色が変わっても、ボタンの色は変わらないようにするため */
   --color-button-bg: var(--color-binroujizome);
   --color-button-text: var(--color-kinari);
 
@@ -105,32 +105,25 @@
 }
 
 /*
-  地の色を切り替えるクラス（いまは暗転の .theme-dark だけ）
+  地の色を切り替えるクラス（いまは机の上の .theme-desk だけ）
+  このクラスをつけた要素の中だけ、semantic の指す先を入れ替える。
+  部品の CSS は var(--color-bg) などを使っているので、書き換えずに色が変わる。
+  （これが primitive と semantic を分ける理由）
 
   注意：CSS 変数の中の var() は、その変数を書いた要素（ここでは :root）で値が決まり、
-  決まった値が子に引き継がれる。そのため「--color-focus: var(--color-text)」と書いても、
-  .theme-dark の中で --color-text を変えたときに --color-focus は変わらない。
+  決まった値が子に引き継がれる。そのため :root に「--color-focus: var(--color-text)」と書いても、
+  クラスの中で --color-text を変えたときに --color-focus は変わらない。
   入れ替えたい変数は、下のように1つずつ書き直す。
 */
 
 /*
-  暗転のセクション（最後のご案内・フッター）
-  このクラスをつけた要素の中だけ、semantic の指す先を入れ替える。
-  部品の CSS は var(--color-text) などを使っているので、書き換えずに色が変わる。
-  （これが primitive と semantic を分ける理由）
+  机の上（最後のご案内とフッター）。亜麻色の地に、檳榔子染の文字とボタン。
+  鈍色の文字は亜麻色の上だと読みにくいので、補足の文字も檳榔子染にする
 */
-.theme-dark {
-  --color-bg: var(--color-binroujizome);
-  --color-text: var(--color-kinari);
-  /* 暗転の中では、補足の文字（ラベルなど）も生成り色（Figma で確認済み） */
-  --color-text-subtle: var(--color-kinari);
-  --color-focus: var(--color-kinari);
-  /* ボタンは反転：生成り色の地に檳榔子染の文字 */
-  --color-button-bg: var(--color-kinari);
-  --color-button-text: var(--color-binroujizome);
-
+.theme-desk {
+  --color-bg: var(--color-amairo);
+  --color-text-subtle: var(--color-binroujizome);
   background-color: var(--color-bg);
-  color: var(--color-text);
 }
 
 /*

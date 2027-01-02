@@ -1,21 +1,82 @@
 ---
 // 8 最後のご案内
-// 暗い地を1枚の大きな紙としてせり上げ、糸がボタンにつながって終わる。フッターも同じ紙の上に置く。
+// 亜麻色の机がせり上がり、その上の大きな紙に、言葉と絵が描いてある。両手が糸を持って終わる。フッターも同じ机の上に置く。
 // 手と糸の動きは scripts/thread-rest.ts にある。
 // H1 はファーストビューだけと決めているので、タグは H2 にする。
 import Button from '../Button.astro';
 import Lines from '../Lines.astro';
 import { frame, handFill } from '../../scripts/untangle';
+import { createPen } from '../papers/pen';
 import { getText } from '../../i18n';
 
 const t = getText(Astro.currentLocale).finalCta;
 const pinch = frame(1.75).rightOutline; // ファーストビューの絵の、糸をつまんだ手
 const nail = 'M271 151C274 150 279 153 282 155';
+
+// 机の上の大きな紙。トップの絵と同じ手描きの線だが、紙が大きいぶん、ゆがみと線の太さも大きくする
+type P = [number, number];
+const bigPaper = (w: number, h: number, seed: number, fold: number) => {
+  let state = seed * 7919 + 13;
+  const random = () => ((state = (state * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const c = (v: number) => v.toFixed(1);
+  /* 辺を4つに分け、途中の点を少しずつずらして、なめらかにつなぐ */
+  const side = (a: P, b: P): string => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const [nx, ny] = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+    const pts: P[] = [0, 0.27, 0.52, 0.77, 1].map((k, i) => {
+      const off = i % 4 ? random() * Math.min(5.5, len * 0.02) : 0;
+      return [a[0] + (b[0] - a[0]) * k + nx * off, a[1] + (b[1] - a[1]) * k + ny * off];
+    });
+    return pts.slice(1).map((p2, i) => {
+      const [p0, p1, p3] = [pts[Math.max(0, i - 1)], pts[i], pts[Math.min(4, i + 2)]];
+      return `C${c(p1[0] + (p2[0] - p0[0]) / 6)} ${c(p1[1] + (p2[1] - p0[1]) / 6)} ${c(p2[0] - (p3[0] - p1[0]) / 6)} ${c(p2[1] - (p3[1] - p1[1]) / 6)} ${c(p2[0])} ${c(p2[1])}`;
+    }).join('');
+  };
+  const e = 8; // 線がはみ出さないための余白
+  const [a, f, g, d, b]: P[] = [[e + 5, e + 3], [w - e - fold, e], [w - e, e + fold * 0.92], [w - e - 7, h - e - 2], [e - 2, h - e + 2]];
+  const pen = createPen(seed);
+  pen.path(`M${a}${side(a, f)}${fold ? side(f, g) : ''}${side(g, d)}${side(d, b)}${side(b, a)}Z`, { fill: 'base', width: 3.4 });
+  /* 折れた角 */
+  if (fold) pen.path(`M${f}C${f[0] + 7} ${f[1] + fold * 0.35} ${f[0] - 2} ${f[1] + fold * 0.7} ${f[0] + 5} ${g[1] - 3}C${f[0] + fold * 0.4} ${g[1] - 7} ${g[0] - fold * 0.3} ${g[1] + 3} ${g[0]} ${g[1]}`, { fill: 'skin', width: 2.8 });
+  return pen.done();
+};
+
+// 紙に描き込む絵。「つくったもの」の表紙と同じ形を、枠なしで、紙に直接描く
+// 話す、見つける、手元に残る、の3つ
+const talk = createPen(51);
+talk.path('M14 20C40 12 92 14 116 19C122 36 121 62 115 78C96 84 72 82 58 82L38 103L40 82C30 82 20 81 14 78C8 60 9 36 14 20Z', { fill: 'paper', width: 2.3 });
+talk.wave(32, 42, 64, 5, 10, 2.5);
+talk.lines(32, 60, 64, [0.8], 14, 1.9);
+talk.circle(122, 84, 13, { fill: 'accent', width: 2.1 });
+const look = createPen(45);
+look.rect(8, 10, 74, 62, { fill: 'paper', width: 2.1 });
+look.rect(26, 26, 78, 66, { fill: 'paper', width: 2.1 });
+look.wave(36, 42, 40, 4, 9, 2.3);
+look.lines(36, 58, 46, [1, 0.6], 14, 1.8);
+look.path('M121 97L140 115', { width: 5.5 });
+look.circle(104, 79, 24, { fill: 'base', width: 2.4 });
+look.triangle(104, 80, 10, { fill: 'yellow', width: 1.9 });
+const keep = createPen(47);
+keep.rect(8, 12, 62, 92, { fill: 'paper', width: 2.3 });
+keep.rect(70, 12, 62, 92, { fill: 'paper', width: 2.3 });
+keep.wave(18, 31, 36, 4, 8, 2.3);
+keep.lines(18, 48, 40, [1, 0.75, 0.9], 13, 1.8);
+([['accent', 42], ['skin', 32], ['surface', 22]] as const).forEach(([fill, w], i) => keep.rect(81, 26 + i * 24, w, 13, { fill, width: 1.8 }));
+const notes = [talk, look, keep].map((pen) => pen.done());
+// 絵と絵の間の、手描きの矢印
+const arrow = createPen(9);
+arrow.path('M4 16C14 10 26 9 40 14M31 6L41 14L30 22', { width: 2.1 });
 ---
 
-<section class="final-cta theme-dark" data-thread="cta" aria-labelledby="final-cta-heading">
+<section class="final-cta theme-desk" data-thread="cta" aria-labelledby="final-cta-heading">
   <div class="final-sheet" data-thread="sheet" aria-hidden="true">
     <svg viewBox="0 0 1440 20" preserveAspectRatio="none"><path d="M0 9C300 1 620 13 900 6C1100 1 1300 9 1440 4V20H0Z"></path></svg>
+  </div>
+  {/* 机の上の紙。下にもう1枚のぞく */}
+  <div class="final-paper" data-thread="paper" aria-hidden="true">
+    <svg class="under wide" viewBox="0 0 1100 600" preserveAspectRatio="none" set:html={bigPaper(1100, 600, 61, 0)} />
+    <svg class="wide" viewBox="0 0 1100 600" preserveAspectRatio="none" set:html={bigPaper(1100, 600, 71, 64)} />
+    <svg class="tall" viewBox="0 0 410 640" preserveAspectRatio="none" set:html={bigPaper(410, 640, 73, 0)} />
   </div>
   <svg class="final-hands" data-thread="final-hands" aria-hidden="true">
     {['left', 'right'].map((side) => (
@@ -27,12 +88,24 @@ const nail = 'M271 151C274 150 279 153 282 155';
     ))}
   </svg>
   <div class="container final-cta-inner">
+    <div class="final-sketch" aria-hidden="true">
+      <div class="sketch-notes">
+        {notes.map((svg, i) => (
+          <Fragment>
+            {i > 0 && <svg class={`sketch-arrow a${i}`} viewBox="0 0 46 30" set:html={arrow.done()} />}
+            <svg class={`sketch-note n${i}`} viewBox="0 0 146 120" set:html={svg} />
+          </Fragment>
+        ))}
+      </div>
+    </div>
+    <div class="final-words">
     <h2 class="text-h1" id="final-cta-heading"><Lines text={t.heading} /></h2>
     <div class="final-button" data-thread="button"><Button href="#">{t.cta}</Button></div>
     <p class="text-small">
       {t.mail}<a href="mailto:k.oda@awainc.jp">k.oda@awainc.jp</a>
     </p>
     {t.note && <p class="text-small">{t.note}</p>}
+    </div>
   </div>
 </section>
 
@@ -44,10 +117,10 @@ const nail = 'M271 151C274 150 279 153 282 155';
     min-height: 84svh;
     display: grid;
     align-items: center;
-    padding-block: 168px 112px;
+    padding-block: 176px 128px;
   }
 
-  /* せり上がる暗い紙。糸より後ろ */
+  /* せり上がる亜麻色の机。糸より後ろ */
   .final-sheet {
     position: absolute;
     inset: 0;
@@ -55,7 +128,7 @@ const nail = 'M271 151C274 150 279 153 282 155';
     background: var(--color-bg);
   }
 
-  /* 紙の上の端。少しだけゆがんだ線 */
+  /* 机の上の端。少しだけゆがんだ線 */
   .final-sheet svg {
     position: absolute;
     left: 0;
@@ -73,7 +146,6 @@ const nail = 'M271 151C274 150 279 153 282 155';
     height: 100%;
     pointer-events: none;
     fill: none;
-    /* 手の線は、暗い地でも檳榔子染のまま */
     stroke: var(--color-binroujizome);
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -88,10 +160,62 @@ const nail = 'M271 151C274 150 279 153 282 155';
   .hand-line { stroke-width: 1.8; }
   .nail-line { stroke-width: 1.1; }
 
+  .final-paper {
+    position: absolute;
+    inset: 88px 0 36px;
+    width: min(1100px, calc(100% - 152px));
+    margin-inline: auto;
+    z-index: -1;
+  }
+
+  .final-paper svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 紙の地は生成り（ペンの「地の色」を、机の色から紙の色に替える） */
+  .final-paper,
+  .final-sketch {
+    --color-bg: var(--color-kinari);
+  }
+
+  .final-paper svg,
+  .final-sketch svg {
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-text);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .final-paper .wide { transform: rotate(-0.5deg); }
+  .final-paper .under { transform: rotate(1.1deg) translate(5px, 7px); }
+  .final-paper .tall { display: none; }
+
   .final-cta-inner {
     position: relative;
     z-index: 1;
     width: 100%;
+    max-width: 1000px;
+    padding-inline: 0;
+    display: grid;
+    grid-template-columns: 350px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .final-sketch { rotate: -2deg; }
+  .sketch-notes { position: relative; width: 340px; height: 270px; margin-top: -34px; }
+  .sketch-note { position: absolute; width: 138px; }
+  .n0 { left: 0; top: 0; }
+  .n1 { left: 196px; top: 18px; }
+  .n2 { left: 92px; top: 142px; width: 144px; }
+  .sketch-arrow { position: absolute; width: 38px; }
+  .a1 { left: 147px; top: 50px; }
+  .a2 { left: 244px; top: 158px; rotate: 128deg; }
+
+  .final-words {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -99,11 +223,27 @@ const nail = 'M271 151C274 150 279 153 282 155';
     text-align: center;
   }
 
+  @media (min-width: 960px) and (max-width: 1279px) {
+    .final-cta-inner { max-width: calc(100% - 250px); grid-template-columns: 300px minmax(0, 1fr); }
+    .sketch-notes { zoom: 0.8; }
+    .final-words { padding-top: 64px; }
+  }
+
   @media (max-width: 959px) {
     .final-cta {
       min-height: 76svh;
-      padding-block: 120px 56px;
+      padding-block: 120px 72px;
     }
+
+    /* スマホは、紙が画面の左右いっぱいに広がる。絵は見出しの上に置く */
+    .final-paper { inset: 52px -12px 14px; width: auto; }
+    .final-paper .wide { display: none; }
+    .final-paper .tall { display: block; }
+    .final-cta-inner { display: flex; flex-direction: column; align-items: center; gap: 28px; padding-inline: 24px; }
+    .sketch-notes { display: flex; align-items: center; gap: 6px; width: auto; height: auto; margin: 0; }
+    .sketch-notes .sketch-note, .sketch-notes .sketch-arrow { position: static; rotate: none; }
+    .sketch-notes .sketch-note { width: 82px; }
+    .sketch-notes .sketch-arrow { width: 22px; }
 
     /* 手の入る場所をあける */
     .final-button {
