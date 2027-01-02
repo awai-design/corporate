@@ -3,18 +3,19 @@
 // 同じ5枚の紙と一本の糸が、画面を留めたまま形を変えて、3つの場面を切れ目なくつなぐ。
 // 動きの元：Kota さんと合意した試作（2027-01-02 の引き継ぎ）。Figma と違うところは、試作が正しい。
 //
-// 並べ方は2つ。どちらになるかは、下の CSS の @media だけで決める。
-//   画面を留める：幅 960px 以上・高さ 600px 以上。1440×900 の下絵を、画面に合わせて拡大・縮小する
-//   縦に流す　　：それ以外・JavaScript が動かないとき
+// 並べ方は3つ。どれになるかは、下の CSS の @media だけで決める（--mode に名前が入り、JavaScript はそれを読む）。
+//   film  画面を留める：幅 960px 以上・高さ 600px 以上。1440×900 の下絵を、画面に合わせて拡大・縮小する
+//   still 静止画　　　：「動きを減らす」設定で、幅 960px 以上。3つの場面を、動かない絵として縦に並べる
+//   flow  縦に流す　　：それ以外。場面2は紙の山、場面3と4は「紙1枚と言葉」を並べ、画面に入った紙から裏返る
+// JavaScript が動かないときは、flow の並びのまま、文章だけを見せる。
 // HTML には文章を順番に書いてあるので、読み上げソフトにはいつもすべてが伝わる。
 //
 // 動きは scripts/paper-scroll.ts、位置の計算は scripts/paper-layout.ts にある。
 // data-thread="…" は、その2つが要素を探すための印。
-//
-// ※作りかけ: スマホと「動きを減らす」設定では、まだ紙が出ず、文章だけが縦に並ぶ
 import PaperCard from '../papers/PaperCard.astro';
 import FilmText from '../FilmText.astro';
-import { NOTES, PAPERS } from '../../scripts/paper-layout';
+import { FACES, type FaceName } from '../papers/faces';
+import { NOTES, PAPERS, PILE } from '../../scripts/paper-layout';
 import { getText } from '../../i18n';
 
 const { film, system } = getText(Astro.currentLocale);
@@ -38,8 +39,31 @@ const toolSpots = [
   [1172, 625],
   [100, 670],
 ];
+
+// スマホで言葉に添える紙。1つめの面が、画面に入ると2つめの面に裏返る。順番は言葉と同じ
+const changeFaces: FaceName[][] = [
+  ['messyProposal', 'proposal'],
+  ['messyScreen', 'parts'],
+  ['messyDraft', 'prototype'],
+];
+const toolFaces: FaceName[][] = [
+  ['parts', 'rules'],
+  ['proposal', 'template'],
+  ['company', 'guide'],
+  ['prototype', 'flow'],
+];
+// 置く場所の大きさは、裏返ったあとの面に合わせる
+const sizeOf = (faces: FaceName[]) => `--w:${FACES[faces[1]].w};--h:${FACES[faces[1]].h}`;
+
 const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
 ---
+
+{/* 紙の絵14枚。ここに1回だけ書き、PaperCard.astro が呼び出して使う */}
+<svg class="face-defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    {Object.entries(FACES).map(([name, { svg }]) => <g id={`face-${name}`} set:html={svg} />)}
+  </defs>
+</svg>
 
 <div class="film" data-thread="film">
   <div class="stage" data-thread="stage">
@@ -60,6 +84,10 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
           <p class="film-label">{film.problemsLabel}</p>
           <h2 class="film-heading" id="problems-heading"><FilmText text={film.problemsHeading} heading /></h2>
         </div>
+        {/* スマホの紙の山（飾り） */}
+        <div class="pile" data-thread="pile" aria-hidden="true">
+          {PILE.map(({ face }) => <PaperCard faces={[face]} />)}
+        </div>
         {/* <dl> は「用語（dt）と説明（dd）の組」を並べるタグ */}
         <dl>
           {film.items.map((item, i) => (
@@ -79,7 +107,12 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
         <dl>
           {film.items.map((item, i) => (
             <div class="film-cap" style={spot(changeSpots[i])}>
-              <dt class="film-word">{item.word}</dt>
+              <dt class="film-word">
+                <div class="single" data-single style={sizeOf(changeFaces[i])} aria-hidden="true">
+                  <PaperCard faces={changeFaces[i]} />
+                </div>
+                {item.word}
+              </dt>
               <dd class="film-text">
                 <FilmText text={item.result} />
                 <span class="film-small"><FilmText text={item.method} /></span>
@@ -97,7 +130,13 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
         <dl>
           {system.nodes.map((node, i) => (
             <div class="film-cap" style={spot(toolSpots[i])}>
-              <dt class="film-word">{node.title}</dt>
+              <dt class="film-word">
+                {/* data-single="tool" は、少し傾けて置く印 */}
+                <div class="single" data-single="tool" style={sizeOf(toolFaces[i])} aria-hidden="true">
+                  <PaperCard faces={toolFaces[i]} />
+                </div>
+                {node.title}
+              </dt>
               <dd class="film-text"><FilmText text={node.description} /></dd>
             </div>
           ))}
@@ -121,6 +160,16 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
 </script>
 
 <style>
+  .face-defs {
+    position: absolute; /* 場所を取らせない */
+  }
+
+  .film {
+    --mode: flow;
+    /* 傾いた紙が画面の端からはみ出しても、横スクロールを出さない（clip は sticky を壊さない） */
+    overflow-x: clip;
+  }
+
   /* ===== 基本：縦に流す並べ方 ===== */
   .stage,
   .film-tail {
@@ -134,6 +183,43 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
 
   .cards {
     display: none;
+  }
+
+  /* 紙の山。高さの比は paper-layout.ts の PILE_WIDTH・PILE_HEIGHT と同じ */
+  .pile {
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 780 / 850;
+    margin-block: 32px 36px;
+  }
+
+  /* 言葉に添える紙。横長は幅で、縦長は高さ 300px でおさえる。--w と --h は HTML の style に書いてある */
+  .single {
+    position: relative;
+    width: min(100% - 40px, 300px * var(--w) / var(--h));
+    aspect-ratio: var(--w) / var(--h);
+    margin-block: 32px 20px;
+  }
+
+  /* JavaScript が紙を置き終わるまで隠す（左上に固まって見えるのを防ぐ） */
+  .film:not([data-ready]) :global(.paper-card) {
+    visibility: hidden;
+  }
+
+  /* JavaScript が動かないと紙を置けないので、文章だけにする */
+  @media (scripting: none) {
+    .pile,
+    .single {
+      display: none;
+    }
+  }
+
+  /*
+    will-change は、動かす前にブラウザへ準備させる指定。
+    つけたままだと紙の線がにじむことがあるので、動いている間だけにする
+  */
+  .film[data-moving] :global(.paper-card) {
+    will-change: transform;
   }
 
   .scene {
@@ -190,70 +276,31 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
   }
 
   /*
-    ===== 画面を留める並べ方 =====
+    ===== 広い画面の下絵（film と still で共通） =====
     JavaScript のクラスではなく @media で切り替える（読み込んだ直後に配置がずれないようにするため）。
     scripting: enabled は「JavaScript が使える」の意味。
     ※要確認: 960px と 600px の境目は試作の値（下絵の縮小率が 0.66 を下回らない大きさ）
   */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 600px) {
-    .film {
-      /* 440 − 100 ＝ 340svh ぶん、画面を留める。場面の区切りの位置は paper-scroll.ts の render() */
-      height: 440svh;
-      /* 傾いた紙が画面の端からはみ出しても、横スクロールを出さない（clip は sticky を壊さない） */
-      overflow-x: clip;
+  @media (scripting: enabled) and (min-width: 960px) and ((min-height: 600px) or (prefers-reduced-motion: reduce)) {
+    .pile,
+    .single {
+      display: none;
     }
 
-    .stage {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-    }
-
+    /* --u は、下絵の 1px が画面で何 px になるか。大きさや位置は「下絵の値 × --u」と書く */
     .canvas {
-      /*
-        --u は、下絵の 1px が画面で何 px になるか。1440×900 が画面におさまる大きさで、1.25 倍まで。
-        大きさや位置は「下絵の値 × --u」と書く
-      */
-      --u: min(100vw / 1440, 100svh / 900, 1.25px);
-      position: absolute;
-      top: 50%;
-      left: 50%;
       width: calc(1440 * var(--u));
-      height: calc(900 * var(--u));
       max-width: none;
-      margin: 0;
       padding: 0;
-      translate: -50% -50%;
     }
 
     .cards {
       display: block;
       position: absolute;
       inset: 0;
-      visibility: hidden;
-    }
-
-    /* JavaScript が紙を置き終わるまで隠す（左上に固まって見えるのを防ぐ） */
-    .film[data-ready] .cards {
-      visibility: visible;
-    }
-
-    /* 場面3と4の言葉は場面2に重なっているので、JavaScript が出し入れを始めるまで見せない */
-    .film:not([data-ready]) :is([data-thread='changes'], [data-thread='tools']) {
-      opacity: 0;
-    }
-
-    /*
-      will-change は、動かす前にブラウザへ準備させる指定。
-      つけたままだと紙の線がにじむことがあるので、動いている間だけにする
-    */
-    .cards[data-moving] :global(.paper-card) {
-      will-change: transform;
     }
 
     .canvas .scene {
-      position: absolute;
-      inset: 0;
       padding: 0;
     }
 
@@ -311,6 +358,67 @@ const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
 
     .canvas .film-heading :global(.film-part) {
       display: inline;
+    }
+  }
+
+  /* ===== film：画面を留める ===== */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 600px) {
+    .film {
+      --mode: film;
+      /* 440 − 100 ＝ 340svh ぶん、画面を留める。場面の区切りの位置は paper-scroll.ts の renderFilm() */
+      height: 440svh;
+    }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+
+    .canvas {
+      /* 1440×900 が画面におさまる大きさで、1.25 倍まで */
+      --u: min(100vw / 1440, 100svh / 900, 1.25px);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      height: calc(900 * var(--u));
+      margin: 0;
+      translate: -50% -50%;
+    }
+
+    .canvas .scene {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* 場面3と4の言葉は場面2に重なっているので、JavaScript が出し入れを始めるまで見せない */
+    .film:not([data-ready]) :is([data-thread='changes'], [data-thread='tools']) {
+      opacity: 0;
+    }
+  }
+
+  /* ===== still：動かない絵を、場面ごとに縦に並べる ===== */
+  @media (scripting: enabled) and (prefers-reduced-motion: reduce) and (min-width: 960px) {
+    .film {
+      --mode: still;
+    }
+
+    .canvas {
+      --u: min(100vw / 1440, 1.25px);
+      position: relative;
+      left: 50%;
+      margin: 0;
+      translate: -50% 0;
+    }
+
+    /* 紙は、JavaScript が場面ごとに写しを作って .scene の中へ入れる。元の紙は使わない */
+    .canvas > .cards {
+      display: none;
+    }
+
+    .canvas .scene {
+      position: relative;
+      height: calc(960 * var(--u));
     }
   }
 

@@ -133,6 +133,18 @@ const strandWidths = [2.2, 1.9, 1.8];
       { threshold: [0, 0.5] },
     );
     observer.observe(svg);
+
+    /*
+      画面の下にあった絵を、1コマで飛び越えたとき（勢いよく下までスクロールしたときなど）のため。
+      上の見張りは「見えない → 見えない」では呼ばれないので、画面の上側をずっと広く取った見張りで気づく
+    */
+    const passed = new IntersectionObserver(
+      (entries) => {
+        if (entries[entries.length - 1].boundingClientRect.bottom <= 0) finish();
+      },
+      { rootMargin: '1000000px 0px 0px 0px' },
+    );
+    passed.observe(svg);
   }
 </script>
 

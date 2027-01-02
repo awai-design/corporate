@@ -119,6 +119,53 @@ export function noteState(i: number, { enter, tidy }: Progress): PaperState {
   };
 }
 
+/* ===== スマホ ===== */
+/*
+  場面2の紙の山。幅 780・高さ 850 の下絵での、中心の位置と傾き。
+  画面の幅に合わせて小さくするのは paper-scroll.ts
+*/
+export const PILE_WIDTH = 780;
+export const PILE_HEIGHT = 850;
+export const PILE: { face: FaceName; at: [x: number, y: number, tilt: number] }[] = [
+  { face: 'messyProposal', at: [200, 150, -7] },
+  { face: 'messyFile', at: [420, 330, 4] },
+  { face: 'messyCompany', at: [560, 150, 6] },
+  { face: 'noteLatest', at: [660, 320, 9] },
+  { face: 'messyScreen', at: [510, 620, -4] },
+  { face: 'noteColor', at: [680, 740, 7] },
+  { face: 'messyDraft', at: [150, 530, -6] },
+];
+
+/* 山の紙。k（0〜1）で、下からすべり込む */
+export function pileState(i: number, k: number): PaperState {
+  const [x, y, tilt] = PILE[i].at;
+  const rest = 1 - smooth(k);
+  return {
+    x,
+    y: y + rest * 160,
+    tilt: tilt + rest * (i % 2 ? 9 : -9),
+    scale: 1,
+    turn: 0,
+    z: i,
+    opacity: Math.min(1, (1 - rest) * 3),
+  };
+}
+
+/* 場面3と4の、言葉ごとに1枚ある紙。k（0〜1）で、傾きが直りながら裏返る */
+export function singleState(i: number, k: number, size: { w: number; h: number; from: number; lean: number }): PaperState {
+  const t = smooth(k);
+  const side = i % 2 ? 1 : -1;
+  return {
+    x: size.w / 2,
+    y: size.h / 2,
+    tilt: side * lerp(5.5, size.lean, t), // 場面4の道具は、少しだけ傾いたまま置く
+    scale: lerp(size.from, 1, t), // 裏返る前の面が大きくても、はみ出さないようにする
+    turn: t,
+    z: 0,
+    opacity: 1,
+  };
+}
+
 /* ===== 糸 ===== */
 /*
   場面2（紙の後ろでよれる）・場面3（横に張る）・場面4（下から上へ抜ける）の形。
