@@ -1,0 +1,708 @@
+---
+// 2 困りごと → 3 変わること → 4 仕組みづくり → 5 関わり方と進め方
+// 同じ5枚の紙と一本の糸が、画面を留めたまま形を変えて、4つの場面を切れ目なくつなぐ。
+// 場面5で足す紙は、相談メモと棚卸しレポートの2枚だけ。段が上がるほど、手元に残る紙が増える。
+// 動きの元：Kota さんと合意した試作（2027-01-02 の引き継ぎ）。Figma と違うところは、試作が正しい。
+//
+// 並べ方は3つ。どれになるかは、下の CSS の @media だけで決める（--mode に名前が入り、JavaScript はそれを読む）。
+//   film  画面を留める：幅 960px 以上・高さ 600px 以上。1440×900 の下絵を、画面に合わせて拡大・縮小する
+//   still 静止画　　　：「動きを減らす」設定で、幅 960px 以上。4つの場面を、動かない絵として縦に並べる
+//   flow  縦に流す　　：それ以外。場面2は紙の山、場面3と4は「紙1枚と言葉」を並べ、画面に入った紙から裏返る。
+//                     場面5は、手元に残る紙を左、言葉を右に置く
+// JavaScript が動かないときは、flow の並びのまま、文章だけを見せる。
+// HTML には文章を順番に書いてあるので、読み上げソフトにはいつもすべてが伝わる。
+//
+// 動きは scripts/paper-scroll.ts、位置の計算は scripts/paper-layout.ts にある。
+// data-thread="…" は、その2つが要素を探すための印。
+import PaperCard from '../papers/PaperCard.astro';
+import FilmText from '../FilmText.astro';
+import ArrowLink from '../ArrowLink.astro';
+import { FACES, type FaceName } from '../papers/faces';
+import { KEEPS, NOTES, PAPERS, PILE, STACKS } from '../../scripts/paper-layout';
+import { getText } from '../../i18n';
+
+const { film, system, plans } = getText(Astro.currentLocale);
+
+// 場面2の言葉の置き場所（下絵の座標。紙にかからない位置）。順番は 資料・受け渡し・試作
+const problemSpots = [
+  [1200, 140],
+  [1200, 600],
+  [390, 600],
+];
+// 場面3の言葉の置き場所。そろった紙の下に、左をそろえて並べる
+const changeSpots = [
+  [100, 680],
+  [600, 680],
+  [1057, 680],
+];
+// 場面4の言葉の置き場所。広がった道具の左右。順番は ルール・テンプレート・ガイドライン・AI制作フロー
+const toolSpots = [
+  [100, 430],
+  [1172, 375],
+  [1172, 625],
+  [100, 670],
+];
+// 場面5の言葉の置き場所。階段の段の下に1つずつ。最後は、糸の輪の上の「04 見直す」
+const planSpots = [
+  [110, 660],
+  [560, 526],
+  [1000, 390],
+  [1130, 64],
+];
+
+// スマホで言葉に添える紙。1つめの面が、画面に入ると2つめの面に裏返る。順番は言葉と同じ
+const changeFaces: FaceName[][] = [
+  ['messyProposal', 'proposal'],
+  ['messyScreen', 'parts'],
+  ['messyDraft', 'prototype'],
+];
+const toolFaces: FaceName[][] = [
+  ['parts', 'rules'],
+  ['proposal', 'template'],
+  ['company', 'guide'],
+  ['prototype', 'flow'],
+];
+// 置く場所の大きさは、裏返ったあとの面に合わせる
+// スマホで横に並ぶ紙の、列の幅に対する幅（fit）と、その段でいちばん高い紙の高さ（row）。
+// 「ルール」は縦長なので、小さめにして隣の紙と高さを近づける
+const toolFits = [
+  '--fit:0.62;--row:0.775',
+  '--row:0.775',
+  '--row:0.64',
+  '--row:0.64',
+];
+const sizeOf = (faces: FaceName[]) => `--w:${FACES[faces[1]].w};--h:${FACES[faces[1]].h}`;
+
+const spot = ([x, y]: number[]) => `--x:${x};--y:${y}`;
+---
+
+{/* 紙の絵。ここに1回だけ書き、PaperCard.astro が呼び出して使う */}
+<svg class="face-defs" width="0" height="0" aria-hidden="true">
+  <defs>
+    {Object.entries(FACES).map(([name, { svg }]) => <g id={`face-${name}`} set:html={svg} />)}
+  </defs>
+</svg>
+
+<div class="film" data-thread="film">
+  <div class="stage" data-thread="stage">
+    {/* 糸（飾り）。紙の後ろを通る。形は JavaScript が書く */}
+    <svg class="thread-layer" aria-hidden="true">
+      <path data-thread="yarn"></path>
+    </svg>
+
+    <div class="container canvas" data-thread="canvas">
+      {/* 紙（飾り）。紙5枚、ふせん2枚、手元に残る紙2枚の順 */}
+      <div class="cards" data-thread="cards" aria-hidden="true">
+        {PAPERS.map((paper) => <PaperCard faces={paper.faces} />)}
+        {NOTES.map((note) => <PaperCard faces={[note.face]} />)}
+        {KEEPS.map((keep) => <PaperCard faces={[keep.face]} />)}
+      </div>
+
+      <section class="scene" data-thread="problems" aria-labelledby="problems-heading">
+        <div class="film-head" style={spot([100, 84])}>
+          <p class="film-label">{film.problemsLabel}</p>
+          <h2 class="film-heading" id="problems-heading"><FilmText text={film.problemsHeading} heading /></h2>
+        </div>
+        {/* スマホの紙の山（飾り） */}
+        <div class="pile" data-thread="pile" aria-hidden="true">
+          {PILE.map(({ face }) => <PaperCard faces={[face]} />)}
+        </div>
+        {/* <dl> は「用語（dt）と説明（dd）の組」を並べるタグ */}
+        <dl>
+          {film.items.map((item, i) => (
+            <div class="film-cap" style={spot(problemSpots[i])}>
+              <dt class="film-word">{item.word}</dt>
+              <dd class="film-text"><FilmText text={item.problem} /></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="scene" data-thread="changes" aria-labelledby="changes-heading">
+        <div class="film-head" style={spot([100, 84])}>
+          <p class="film-label">{film.changesLabel}</p>
+          <h2 class="film-heading" id="changes-heading"><FilmText text={film.changesHeading} heading /></h2>
+        </div>
+        {/* スマホでは横2列。3つめだけは2列ぶんの幅で、紙を左、言葉を右に置く */}
+        <dl class="film-pair">
+          {film.items.map((item, i) => (
+            <div class:list={['film-cap', { 'film-cap-row': i === 2 }]} style={spot(changeSpots[i])}>
+              <dt class="film-word">
+                <div class="single" data-single style={sizeOf(changeFaces[i])} aria-hidden="true">
+                  <PaperCard faces={changeFaces[i]} />
+                </div>
+                {item.word}
+              </dt>
+              <dd class="film-text">
+                <FilmText text={item.result} />
+                <span class="film-small"><FilmText text={item.method} /></span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section class="scene scene-tools" data-thread="tools" aria-labelledby="system-heading">
+        <div class="film-head" style={spot([100, 84])}>
+          <p class="film-label">{system.label}</p>
+          <h2 class="film-heading" id="system-heading"><FilmText text={system.heading} heading /></h2>
+        </div>
+        <dl class="film-pair">
+          {system.nodes.map((node, i) => (
+            <div class="film-cap" style={spot(toolSpots[i])}>
+              <dt class="film-word">
+                {/* data-single="tool" は、少し傾けて置く印 */}
+                <div class="single" data-single="tool" style={`${sizeOf(toolFaces[i])};${toolFits[i]}`} aria-hidden="true">
+                  <PaperCard faces={toolFaces[i]} />
+                </div>
+                {node.title}
+              </dt>
+              <dd class="film-text"><FilmText text={node.description} /></dd>
+            </div>
+          ))}
+        </dl>
+        <p class="film-small film-note" style={spot([1172, 785])}><FilmText text={system.note} /></p>
+      </section>
+
+      <section class="scene scene-plans" data-thread="plans" aria-labelledby="plans-heading">
+        <div class="film-head" style={spot([100, 84])}>
+          <p class="film-label">{plans.label}</p>
+          <h2 class="film-heading" id="plans-heading"><FilmText text={plans.heading} heading /></h2>
+        </div>
+        {/* 01〜04 は順番に意味があるので、順番のあるリスト（<ol>）にする */}
+        <ol>
+          {plans.items.map((plan, i) => (
+            <li class="film-step">
+              {/* スマホで言葉の左に置く紙（飾り） */}
+              <div class="stack" data-stack style={`--w:${STACKS[i].w};--h:${STACKS[i].h}`} aria-hidden="true">
+                {STACKS[i].papers.map(({ face }) => <PaperCard faces={[face]} />)}
+              </div>
+              <div class="film-cap" style={spot(planSpots[i])}>
+                <p class="plan-tag">{plan.tag}</p>
+                <h3 class="film-word"><FilmText text={plan.title} heading /></h3>
+                <p class="film-text"><FilmText text={plan.outcome} /></p>
+                <dl class="plan-keep">
+                  <dt>{plans.deliverableLabel}</dt>
+                  <dd><FilmText text={plan.deliverable} /></dd>
+                </dl>
+              </div>
+            </li>
+          ))}
+          <li class="film-step">
+            <div class="film-cap plan-review" style={spot(planSpots[3])}>
+              <h3 class="film-word">{plans.review.title}</h3>
+              <p class="film-text"><FilmText text={plans.review.text} /></p>
+            </div>
+          </li>
+        </ol>
+        <div class="film-note" style={spot([1000, 690])}>
+          <dl class="plan-keep">
+            <dt>{plans.singleLabel}</dt>
+            <dd><FilmText text={plans.single} /></dd>
+          </dl>
+          <div class="plan-links">
+            {plans.links.map((link) => <ArrowLink href="#">{link}</ArrowLink>)}
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { startPapers } from '../../scripts/paper-scroll';
+  startPapers();
+</script>
+
+<style>
+  .face-defs {
+    position: absolute; /* 場所を取らせない */
+  }
+
+  .film {
+    --mode: flow;
+    /* 傾いた紙が画面の端からはみ出しても、横スクロールを出さない（clip は sticky を壊さない） */
+    overflow-x: clip;
+  }
+
+  /* ===== 基本：縦に流す並べ方 ===== */
+  .stage {
+    /* 糸を重ねるときの基準 */
+    position: relative;
+  }
+
+  .cards {
+    display: none;
+  }
+
+  /* 紙の山。高さの比は paper-layout.ts の PILE_WIDTH・PILE_HEIGHT と同じ */
+  .pile {
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 780 / 850;
+    margin-block: 32px 36px;
+  }
+
+  /* 言葉に添える紙。横長は幅で、縦長は高さ 300px でおさえる。--w と --h は HTML の style に書いてある */
+  .single {
+    position: relative;
+    width: min(100% - 40px, 300px * var(--w) / var(--h));
+    aspect-ratio: var(--w) / var(--h);
+    margin-block: 32px 20px;
+  }
+
+  /* 横2列の並び（場面3と4）。縦に1つずつだとスクロールが長くなるので、2つずつ並べる */
+  .film-pair {
+    --gap: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px var(--gap);
+    max-width: 640px;
+    margin-top: var(--space-32);
+    padding-right: 28px; /* 糸が通る余白 */
+  }
+
+  .film-pair .film-cap {
+    padding: 0;
+  }
+
+  .film-pair .film-word {
+    font-size: min(22px, 6.4vw); /* 幅320pxでも、英語の長い言葉が隣にくっつかないようにする */
+  }
+
+  .film-pair .film-text {
+    /* 1行が9文字ほどしかないので、少し小さくし、行の長さをそろえるより詰めて折り返す */
+    font-size: 15px;
+    text-wrap: wrap;
+  }
+
+  .film-pair .single {
+    width: calc(var(--fit, 1) * 100%);
+    /* 紙の高さが違っても、下の言葉の位置をそろえる。--row の初期値は、場面3の「画面の部品」の比 */
+    margin-top: calc((var(--row, 300 / 360) - var(--fit, 1) * var(--h) / var(--w)) * 100%);
+    margin-bottom: 14px;
+  }
+
+  /* 道具の名前は長い。「社内ガイドライン」が1列に1行で入る大きさにする（1列の幅 ÷ 8.3文字ぶん） */
+  .scene-tools .film-pair .film-word {
+    font-size: clamp(15px, (100vw - 92px) / 2 / 8.3, 22px);
+    letter-spacing: 0;
+  }
+
+  /*
+    名前の途中（「ガイドライ／ン」など）では折り返さない。少しはみ出すぶんは、列の間と糸の手前の余白に収まる。
+    英語は、これまでどおり単語の間で折り返す
+  */
+  .scene-tools .film-pair .film-word {
+    word-break: keep-all;
+    overflow-wrap: normal;
+  }
+
+  /* 「速く試して、／速く直せる」のように、行の長さをそろえて折り返す */
+  .scene-tools .film-pair .film-text {
+    text-wrap: balance;
+  }
+
+  .scene-tools .film-note {
+    margin-top: var(--space-40);
+    padding-right: 28px;
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+
+  /* 3つめ（試作）。::before で紙の場所をあけ、紙はその上に重ねる */
+  .film-pair .film-cap-row {
+    --paper: calc((100% - var(--gap)) / 2 * 0.84);
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .film-cap-row::before {
+    content: '';
+    grid-area: 1 / 1 / 3 / 2;
+    width: 84%;
+    aspect-ratio: 210 / 380; /* 試作の紙の比 */
+  }
+
+  .film-cap-row .film-word {
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+
+  .film-cap-row .film-text {
+    grid-area: 2 / 2;
+  }
+
+  .film-pair .film-cap-row .single {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--paper);
+    margin: 0;
+  }
+
+  /* 場面5。紙を左、言葉を右に置く。紙の大きさの比 --w と --h は HTML の style に書いてある */
+  .film-step {
+    display: grid;
+    grid-template-columns: clamp(92px, 30%, 200px) minmax(0, 1fr);
+    column-gap: 20px;
+    max-width: 640px;
+    margin-top: var(--space-40);
+    padding-right: 28px; /* 糸が通る余白 */
+  }
+
+  .stack {
+    position: relative;
+    align-self: start;
+    aspect-ratio: var(--w) / var(--h);
+  }
+
+  .film-step .film-cap {
+    grid-column: 2; /* 紙のない「04 見直す」も、言葉の左端をそろえる */
+    padding: 0;
+  }
+
+  .scene-plans .film-word {
+    font-size: 20px;
+    line-height: 1.45;
+    word-break: auto-phrase;
+  }
+
+  /* プラン名は1行に入らないので、幅の狭いスマホでは決めた区切りで改行する */
+  @media (max-width: 599px) {
+    .film-word :global(.film-part) {
+      display: block;
+    }
+  }
+
+  .scene-plans .film-text {
+    margin-top: var(--space-4);
+    font-size: 15px;
+  }
+
+  .plan-tag {
+    font-size: var(--text-label-size);
+    font-weight: 500;
+    line-height: 1.6;
+    letter-spacing: var(--text-label-letter-spacing);
+  }
+
+  .plan-keep {
+    margin-top: var(--space-8);
+    font-size: var(--text-small-size);
+    line-height: 1.7;
+    word-break: auto-phrase;
+  }
+
+  .plan-keep dt {
+    color: var(--color-text-subtle);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .scene-plans .film-note {
+    margin-top: var(--space-40);
+    padding-right: 28px;
+  }
+
+  .plan-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-12);
+    margin-top: var(--space-16);
+  }
+
+  /* JavaScript が紙を置き終わるまで隠す（左上に固まって見えるのを防ぐ） */
+  .film:not([data-ready]) :global(.paper-card) {
+    visibility: hidden;
+  }
+
+  /* JavaScript が動かないと紙を置けないので、文章だけにする */
+  @media (scripting: none) {
+    .pile,
+    .single,
+    .stack,
+    .film-cap-row::before {
+      display: none;
+    }
+
+    .film-pair .film-cap-row,
+    .film-step {
+      display: block;
+    }
+  }
+
+  /*
+    will-change は、動かす前にブラウザへ準備させる指定。
+    つけたままだと紙の線がにじむことがあるので、動いている間だけにする
+  */
+  .film[data-moving] :global(.paper-card) {
+    will-change: transform;
+  }
+
+  .scene {
+    padding-block: var(--space-40) var(--space-56);
+  }
+
+  .film-label {
+    color: var(--color-text-subtle);
+    font-size: var(--text-label-size);
+    font-weight: var(--text-label-weight);
+    line-height: var(--text-label-line-height);
+    letter-spacing: var(--text-label-letter-spacing);
+  }
+
+  .film-heading {
+    margin-top: var(--space-8);
+    font-family: var(--font-heading);
+    font-size: var(--text-h2-size);
+    font-weight: var(--text-h2-weight);
+    line-height: var(--text-h2-line-height);
+    letter-spacing: var(--text-h2-letter-spacing);
+  }
+
+  /* 見出しは、スマホでは決めた区切りごとに改行する */
+  .film-heading :global(.film-part) {
+    display: block;
+  }
+
+  .film-cap {
+    /* 右の 28px は糸が通る余白 */
+    padding: var(--space-24) 28px 0 0;
+  }
+
+  .film-word {
+    font-family: var(--font-heading);
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  .film-text {
+    line-height: 1.75;
+    /* 文節の切れ目で折り返し、行の長さをそろえる（対応していないブラウザでは、ふつうの折り返し） */
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+
+  .film-small {
+    display: block;
+    margin-top: 6px;
+    color: var(--color-text-subtle);
+    font-size: var(--text-small-size);
+    line-height: var(--text-small-line-height);
+  }
+
+  /*
+    ===== 広い画面の下絵（film と still で共通） =====
+    JavaScript のクラスではなく @media で切り替える（読み込んだ直後に配置がずれないようにするため）。
+    scripting: enabled は「JavaScript が使える」の意味。
+    ※要確認: 960px と 600px の境目は試作の値（下絵の縮小率が 0.66 を下回らない大きさ）
+  */
+  @media (scripting: enabled) and (min-width: 960px) and ((min-height: 600px) or (prefers-reduced-motion: reduce)) {
+    .pile,
+    .single,
+    .stack,
+    .film-cap-row::before {
+      display: none;
+    }
+
+    .film-step {
+      display: contents; /* 箱をなくし、中の言葉だけを下絵の位置に置く */
+    }
+
+    /* 言葉は1つずつ下絵の位置に置くので、2列の並びは使わない */
+    .canvas .film-pair {
+      display: block;
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .canvas .film-pair .film-cap {
+      display: block;
+      position: absolute;
+    }
+
+    /* --u は、下絵の 1px が画面で何 px になるか。大きさや位置は「下絵の値 × --u」と書く */
+    .canvas {
+      width: calc(1440 * var(--u));
+      max-width: none;
+      padding: 0;
+    }
+
+    .cards {
+      display: block;
+      position: absolute;
+      inset: 0;
+    }
+
+    .canvas .scene {
+      padding: 0;
+    }
+
+    /* --x と --y は、下絵での左と上の位置（HTML の style に書いてある） */
+    .canvas .film-head,
+    .canvas .film-cap,
+    .canvas .film-note {
+      position: absolute;
+      left: calc(var(--x) * var(--u));
+      top: calc(var(--y) * var(--u));
+      padding: 0;
+      white-space: nowrap;
+    }
+
+    /* 縮めても、説明は 13px、補足は 12px より小さくしない（試作の値） */
+    .canvas .film-label {
+      font-size: max(12px, 15 * var(--u));
+      line-height: 1.8;
+    }
+
+    .canvas .film-heading {
+      margin-top: 0;
+      /* この4つの場面だけの大きさ（Figma の H1 と同じ 56px） */
+      font-size: calc(56 * var(--u));
+      line-height: 1.5;
+    }
+
+    .canvas .film-word,
+    .canvas .film-pair .film-word {
+      font-size: calc(36 * var(--u));
+    }
+
+    /* 道具の名前は長いので、3つの言葉より小さく（h3 と同じ 24px） */
+    .canvas .scene-tools .film-pair .film-word {
+      font-size: calc(24 * var(--u));
+      line-height: 1.6;
+    }
+
+    .canvas .film-note {
+      margin-top: 0;
+    }
+
+    /* 場面5。文字は多いが、大きさはほかの場面とそろえる（プラン名は h3 と同じ 24px） */
+    .canvas .scene-plans .film-word {
+      font-size: calc(24 * var(--u));
+      line-height: 1.6;
+    }
+
+    .canvas .plan-review .film-word {
+      font-size: max(14px, 18 * var(--u));
+    }
+
+    .canvas .plan-tag,
+    .canvas .plan-keep,
+    .canvas .plan-review .film-text,
+    .canvas .plan-links :global(.arrow-link) {
+      font-size: max(12px, 15 * var(--u));
+    }
+
+    .canvas .plan-keep {
+      margin-top: calc(8 * var(--u));
+    }
+
+    .canvas .plan-keep dt {
+      font-size: max(11px, 13 * var(--u));
+    }
+
+    .canvas .plan-links {
+      gap: calc(10 * var(--u));
+      margin-top: calc(14 * var(--u));
+    }
+
+    .canvas .film-text,
+    .canvas .film-pair .film-text,
+    .canvas .scene-plans .film-text {
+      margin-top: 0;
+      font-size: max(13px, 18 * var(--u));
+      letter-spacing: 0.02em;
+    }
+
+    .canvas .film-small {
+      font-size: max(12px, 15 * var(--u));
+      line-height: 1.7;
+    }
+
+    .canvas :global(.film-line) {
+      display: block;
+    }
+
+    .canvas .film-heading :global(.film-part) {
+      display: inline;
+    }
+  }
+
+  /* ===== film：画面を留める ===== */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 600px) {
+    .film {
+      --mode: film;
+      /* 625 − 100 ＝ 525svh ぶん、画面を留める。場面の区切りの位置は paper-scroll.ts の renderFilm() */
+      height: 625svh;
+    }
+
+    .stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+    }
+
+    .canvas {
+      /* 1440×900 が画面におさまる大きさで、1.25 倍まで */
+      --u: min(100vw / 1440, 100svh / 900, 1.25px);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      height: calc(900 * var(--u));
+      margin: 0;
+      translate: -50% -50%;
+    }
+
+    .canvas .scene {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* 場面3〜5の言葉は場面2に重なっているので、JavaScript が出し入れを始めるまで見せない */
+    .film:not([data-ready]) :is([data-thread='changes'], [data-thread='tools'], [data-thread='plans']) {
+      opacity: 0;
+    }
+
+    /* 場面5が見えていない間は、透明なリンクを押せないようにする */
+    .scene-plans:not([data-shown]) :global(a) {
+      pointer-events: none;
+    }
+  }
+
+  /* ===== still：動かない絵を、場面ごとに縦に並べる ===== */
+  @media (scripting: enabled) and (prefers-reduced-motion: reduce) and (min-width: 960px) {
+    .film {
+      --mode: still;
+    }
+
+    .canvas {
+      --u: min(100vw / 1440, 1.25px);
+      position: relative;
+      left: 50%;
+      margin: 0;
+      translate: -50% 0;
+    }
+
+    /* 紙は、JavaScript が場面ごとに写しを作って .scene の中へ入れる。元の紙は使わない */
+    .canvas > .cards {
+      display: none;
+    }
+
+    .canvas .scene {
+      position: relative;
+      height: calc(960 * var(--u));
+    }
+  }
+
+  .film-heading:lang(en) {
+    line-height: 1.25;
+  }
+</style>

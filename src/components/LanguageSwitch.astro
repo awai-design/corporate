@@ -1,0 +1,53 @@
+---
+// 日本語と英語の切り替え。それぞれ別のページなので、リンクで行き来する（JavaScript は使わない）。
+// いま見ている言語はリンクにせず、下線で示す。
+import { getText, languages, toLocale, type Locale } from '../i18n';
+
+const current = toLocale(Astro.currentLocale);
+const label = getText(current).header.languageLabel;
+const locales = Object.keys(languages) as Locale[];
+---
+
+<nav class="language" aria-label={label}>
+  <ul class="language-list text-label">
+    {locales.map((locale) => (
+      <li>
+        {locale === current ? (
+          <span class="language-item is-current" aria-current="true">{languages[locale].name}</span>
+        ) : (
+          /* lang：この文字の言語（読み上げの発音が変わる）　hreflang：行き先のページの言語 */
+          <a class="language-item" href={languages[locale].home} lang={locale} hreflang={locale}>
+            {languages[locale].name}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .language-list {
+    display: flex;
+    gap: var(--space-8);
+    white-space: nowrap;
+  }
+
+  .language-item {
+    display: inline-block;
+    /* 指で押しやすいように、文字のまわりにも押せる範囲を広げる */
+    padding: var(--space-8) var(--space-4);
+    color: var(--color-text-subtle);
+    text-decoration: none;
+  }
+
+  /* いまの言語。色の濃さだけに頼らず、下線でも示す（※要確認: Figma にない仮の案） */
+  .language-item.is-current {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .language-item:hover {
+    color: var(--color-text);
+  }
+</style>

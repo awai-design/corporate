@@ -77,16 +77,31 @@ const strandWidths = [2.2, 1.9, 1.8];
       });
     };
 
+    let state: 'waiting' | 'playing' | 'done' = 'waiting';
+    let rate = 1; // 再生の速さ
+
+    /* 絵を最後にして、終わりの合図を出す。合図を受けて、三角から糸が伸びる（scripts/paper-scroll.ts） */
+    const finish = () => {
+      if (state === 'done') return;
+      state = 'done';
+      show(DURATION);
+      svg.dataset.done = ''; // あとから読み込まれた側が、終わったかどうかを知るための印
+      svg.dispatchEvent(new CustomEvent('untangle:done'));
+    };
+
     /* 再生：画面が描き直されるたびに、進んだ時間のぶんだけ t を進める */
     const play = () => {
+      state = 'playing';
       let t = 0;
       let before: number | undefined;
       const tick = (now: number) => {
+        if (state === 'done') return;
         /* 1回に進むのは 0.1 秒まで。別のタブから戻ったときに、途中を飛ばさないため */
-        t = Math.min(DURATION, t + Math.min(0.1, (now - (before ?? now)) / 1000));
+        t += Math.min(0.1, (now - (before ?? now)) / 1000) * rate;
         before = now;
+        if (t >= DURATION) return finish();
         show(t);
-        if (t < DURATION) requestAnimationFrame(tick);
+        requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
@@ -95,16 +110,41 @@ const strandWidths = [2.2, 1.9, 1.8];
     show(0);
     svg.dataset.ready = '';
 
-    /* 絵の半分が画面に入ったら、1回だけ再生する（スマホでは絵が見出しの下にあるため） */
+    /*
+      絵の見え方が変わるたびに呼ばれる。
+      ・絵の半分が画面に入ったら、1回だけ再生する（スマホでは絵が見出しの下にあるため）
+      ・途中でスクロールされて、絵の半分が画面の上に出たら、残りを4倍の速さで終わらせる
+      ・画面の上に通り過ぎたら、すぐ最後の絵にする（途中で読み込み直したときも、ここに来る）
+      こうしておかないと、下の場面に着いたときに、つながるはずの糸が欠ける
+    */
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        play();
+        const { boundingClientRect: box, intersectionRatio } = entries[entries.length - 1];
+        if (box.bottom <= 0) {
+          observer.disconnect();
+          finish();
+        } else if (intersectionRatio >= 0.5) {
+          if (state === 'waiting') play();
+        } else if (box.top < 0) {
+          rate = 4;
+          if (state === 'waiting') play();
+        }
       },
-      { threshold: 0.5 },
+      { threshold: [0, 0.5] },
     );
     observer.observe(svg);
+
+    /*
+      画面の下にあった絵を、1コマで飛び越えたとき（勢いよく下までスクロールしたときなど）のため。
+      上の見張りは「見えない → 見えない」では呼ばれないので、画面の上側をずっと広く取った見張りで気づく
+    */
+    const passed = new IntersectionObserver(
+      (entries) => {
+        if (entries[entries.length - 1].boundingClientRect.bottom <= 0) finish();
+      },
+      { rootMargin: '1000000px 0px 0px 0px' },
+    );
+    passed.observe(svg);
   }
 </script>
 

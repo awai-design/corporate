@@ -5,9 +5,17 @@ import Button from '../Button.astro';
 import ArrowLink from '../ArrowLink.astro';
 // 手描きの絵。糸をほどく動きも、この部品の中にある
 import UntangleIllust from '../UntangleIllust.astro';
+import Lines from '../Lines.astro';
+import { getText } from '../../i18n';
+
+const t = getText(Astro.currentLocale).firstView;
 ---
 
-<section class="first-view" aria-labelledby="first-view-heading">
+<section class="first-view" data-thread="fv" aria-labelledby="first-view-heading">
+  {/* 絵の三角から画面の下へ伸びる糸（飾り）。形は scripts/paper-scroll.ts が書く */}
+  <svg class="thread-layer" aria-hidden="true">
+    <path data-thread="thread-fv" class="thread-draw" pathLength="1"></path>
+  </svg>
   <div class="container fv-row">
     <div class="fv-left">
       {/* 絵は文章を補う飾り。部品の中で aria-hidden にして、読み上げソフトに読ませない */}
@@ -15,14 +23,11 @@ import UntangleIllust from '../UntangleIllust.astro';
         <UntangleIllust />
       </div>
 
-      {/* ※仮: サブコピーは仮の文言（Figma では「（※仮）」つき） */}
-      <p class="fv-lead">
-        資料づくり、開発との受け渡し、プロトタイプ。ふわっとした困りごとの間に入って、チームが迷わず進める形にします。
-      </p>
+      <p class="fv-lead">{t.lead}</p>
 
       <div class="fv-cta">
-        <Button href="#">はじめの整理プラン（無料・30分）</Button>
-        <ArrowLink href="#">サービスを見る</ArrowLink>
+        <Button href="#">{t.cta}</Button>
+        <ArrowLink href="#">{t.link}</ArrowLink>
       </div>
     </div>
 
@@ -32,7 +37,7 @@ import UntangleIllust from '../UntangleIllust.astro';
       行の区切りだけ <br /> で入れる。読み上げソフトには1つの文として伝わる。
     */}
     <h1 class="fv-heading" id="first-view-heading">
-      デザインで、<br />チームの仕事を<br />もっと軽く。
+      <Lines text={t.heading} />
     </h1>
   </div>
 </section>
@@ -40,7 +45,10 @@ import UntangleIllust from '../UntangleIllust.astro';
 <style>
   .first-view {
     /* 上下の余白（tokens.css の --section-space など） */
-    padding-block: var(--space-64) var(--section-space-lg);
+    /* 下の 260px は、糸が次の通り道（困りごとの紙の後ろ）へ移るための余白（試作の値） */
+    padding-block: var(--space-40) 260px;
+    /* 糸を重ねるときの基準 */
+    position: relative;
   }
 
   .fv-row {
@@ -69,8 +77,8 @@ import UntangleIllust from '../UntangleIllust.astro';
   }
 
   .fv-lead {
-    /* サブコピーの幅（Figma の値） */
-    max-width: 560px;
+    /* サブコピーの幅（Figma は 560px。文字を大きくしたぶん広げた） */
+    max-width: 600px;
   }
 
   .fv-cta {
@@ -83,26 +91,26 @@ import UntangleIllust from '../UntangleIllust.astro';
     /* 縦書き。vertical-rl は「縦に書き、行は右から左へ進む」の意味 */
     writing-mode: vertical-rl;
     font-family: var(--font-heading);
-    /* Figma の H1 の文字スタイル（56px）ではなく、ファーストビューの値 64px を使う */
-    font-size: 64px;
+    /* Figma の H1 の文字スタイル（56px）ではなく、ファーストビューだけの値を使う（Figma は 64px） */
+    font-size: 72px;
     font-weight: var(--text-h1-weight);
     /*
       縦書きでは「行の高さ」が「行と行の左右の間隔」になる。
-      Figma は 1行の幅 64px ＋ 行の間 20px ＝ 84px ごとに並ぶので、84 ÷ 64 ＝ 1.3125
+      Figma は 64px の文字が 1行の幅 64px ＋ 行の間 20px ＝ 84px ごとに並ぶので、84 ÷ 64 ＝ 1.3125
     */
     line-height: 1.3125;
     /*
       縦書きの文字の間隔は「文字の大きさ＋字間」で決まる。
       Figma は1文字を1行として約 75.5px ごとに並べているので、
-      字間を 0.18em（64 × 0.18 ≒ 11.5px）にして見た目を合わせる
+      字間を 0.18em（文字が 64px なら約 11.5px）にして見た目を合わせる
     */
     letter-spacing: 0.18em;
     /*
-      行の高さ 84px のうち、文字（64px）の左右に 10px ずつ余白ができる。
+      行の高さ 94.5px のうち、文字（72px）の左右に約 11px ずつ余白ができる。
       いちばん右の行の文字の右端を、Figma と同じくコンテンツの右端にそろえるため、
-      右側の余白 10px ぶんだけ外にずらす
+      右側の余白 11px ぶんだけ外にずらす
     */
-    margin-right: -10px;
+    margin-right: -11px;
     /* 横幅が足りないときも、H1 は縮めない */
     flex-shrink: 0;
   }
@@ -114,7 +122,7 @@ import UntangleIllust from '../UntangleIllust.astro';
   */
   @media (max-width: 1279px) {
     .first-view {
-      padding-block: var(--space-32) var(--section-space);
+      padding-top: var(--space-32);
     }
 
     /* 縦書きの見出しを上に、絵・文章・ボタンをその下に縦に並べる */
@@ -143,6 +151,50 @@ import UntangleIllust from '../UntangleIllust.astro';
       gap: var(--space-16) var(--space-24);
     }
   }
+
+  /* 960px 未満（スマホなど）：糸は右の余白をまっすぐ下りるので、下の余白は少なくてよい */
+  @media (max-width: 959px) {
+    .first-view {
+      padding-bottom: var(--space-96);
+    }
+
+    /*
+      スマホでは日本語の見出しも横書きにする（縦書きだと左が大きく空き、絵が画面の下に押し出されるため）。
+      いちばん長い行（7文字）が折り返さないよう、画面の幅に合わせて縮める
+    */
+    .fv-heading {
+      writing-mode: horizontal-tb;
+      align-self: flex-start;
+      font-size: min(44px, 11.5vw);
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+      margin-right: 0;
+    }
+  }
+
+  /*
+    英語は横書きにする（縦書きだと文字が横倒しになって読みにくいため）。
+    :lang(en) は、<html lang="en"> のページにだけ効く書き方。
+    横書きの幅は 480px ほどしか取れないので、日本語（72px）より小さい 52px にする。
+    ※要確認: Figma に英語版がないので仮の案
+  */
+  .fv-heading:lang(en) {
+    writing-mode: horizontal-tb;
+    align-self: center;
+    font-size: 52px;
+    line-height: 1.25;
+    letter-spacing: 0;
+    margin-right: 0;
+  }
+
+  @media (max-width: 1279px) {
+    .fv-heading:lang(en) {
+      align-self: flex-start;
+      /* スマホでは画面の幅に合わせて縮め、決めた改行の位置で3行におさめる */
+      font-size: min(40px, 9vw);
+    }
+  }
+
   /*
     ===== 動き：ページを開いたとき =====
     文字は絵の動きを待たせず、少し遅れてふわっと現れる（読む邪魔をしないため）。
